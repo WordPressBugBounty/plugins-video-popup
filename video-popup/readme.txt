@@ -1,20 +1,20 @@
-﻿=== Video PopUp ===
+﻿=== Video Popup – Video Lightbox for YouTube, Vimeo & MP4 ===
 Contributors: Alobaidi
-Tags: video popup, youtube lightbox, popup, video lightbox, lightbox
+Tags: video popup, video lightbox, lightbox, youtube popup, youtube lightbox
 Requires at least: 5.8
-Tested up to: 6.9
+Tested up to: 7.1
 Stable tag: 2.0.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-The ultimate Video Popup plugin for WordPress. Create unlimited and responsive popups for YouTube, Vimeo, MP4 & WebM videos on click or On-Page Load.
+Video Popup plugin lets you create unlimited, responsive Video Lightbox and Popup for YouTube, Vimeo, MP4 & WebM on click or page load.
 
 == Description ==
 
-### Trusted Video Popup Plugin for WordPress Since 2016
+### Trusted Video Popup & Lightbox Plugin for WordPress Since 2016
 
-The ultimate Video Popup plugin for WordPress. Smart, flexible, and made for easy control. Create unlimited, elegant, and responsive popups for YouTube, Vimeo, MP4 & WebM videos on click or On-Page Load.
+Video Popup plugin lets you create unlimited, responsive Video Lightbox and Popup for YouTube, Vimeo, MP4 & WebM. Smart, flexible, and made for easy control. Supports on click and On-Page Load.
 
 ### Since 2016
 
@@ -52,7 +52,11 @@ Get started in just three simple steps:
 2. **Create Your First Popup:** Follow the [step-by-step explanation](https://wp-time.com/video-popup-plugin-for-wordpress/#create-popup).
 3. **Set Up On-Page Load Popup:** Go to the **"Video Popup"** menu in your WordPress admin dashboard > **"Public On-Page Load"** and follow the instructions. You'll find detailed explanations for every option.
 
-Enjoy!
+### Get More Control. Get Premium.
+
+Make your Video Popups stand out, and elegant with many features in the Premium version!
+
+Get [Premium version](https://videopopup.net/?utm_source=repository&utm_medium=link&utm_campaign=video_popup_f) today.
 
 ### You May Also Like - From Our Plugins
 

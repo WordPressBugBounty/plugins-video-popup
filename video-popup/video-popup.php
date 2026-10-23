@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Video PopUp
+ * Plugin Name: Video Popup – Video Lightbox for YouTube, Vimeo & MP4
  * Version: 2.0.4
- * Description: The ultimate Video Popup plugin for WordPress. Smart, flexible, and made for easy control. Create unlimited, elegant, and responsive popups for YouTube, Vimeo, MP4 & WebM videos on click or On-Page Load.
+ * Description: Video Popup plugin lets you create unlimited, responsive Video Lightbox and Popup for YouTube, Vimeo, MP4 & WebM. Smart, flexible, and made for easy control. Supports on click and On-Page Load.
  * Author: Alobaidi
  * Author URI: https://wp-time.com/video-popup-plugin-for-wordpress/
  * Plugin URI: https://wp-time.com/video-popup-plugin-for-wordpress/
