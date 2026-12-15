@@ -1,155 +1,153 @@
-﻿=== Video Popup – Video Lightbox for YouTube, Vimeo & MP4 ===
+=== Video Popup – Display YouTube, Vimeo, MP4 & WebM Videos in Popups ===
 Contributors: Alobaidi
-Tags: video popup, video lightbox, lightbox, youtube popup, youtube lightbox
-Requires at least: 5.8
-Tested up to: 7.1
-Stable tag: 2.0.4
+Tags: video popup, video lightbox, youtube popup, youtube lightbox, video marketing
+Requires at least: 6.0
+Tested up to: 7.2
+Stable tag: 2.5
 Requires PHP: 7.4
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
-Video Popup plugin lets you create unlimited, responsive Video Lightbox and Popup for YouTube, Vimeo, MP4 & WebM on click or page load.
+Turn your videos into attention-grabbing popups. Show YouTube, Vimeo, MP4 & WebM videos on click or automatically on page load, on any page or post.
 
 == Description ==
 
-### Trusted Video Popup & Lightbox Plugin for WordPress Since 2016
+Video Popup shows your YouTube, Vimeo, MP4, and WebM videos in a modern, responsive popup or lightbox that opens over your page. Open it when visitors click a link or an image, or show it automatically when the page loads, the simple way to put your video marketing in front of every visitor.
 
-Video Popup plugin lets you create unlimited, responsive Video Lightbox and Popup for YouTube, Vimeo, MP4 & WebM. Smart, flexible, and made for easy control. Supports on click and On-Page Load.
+Trusted by thousands of WordPress sites since 2016. [See all the live demos](https://wp-time.com/video-popup-plugin-for-wordpress/#all-live-demos).
 
-### Since 2016
+### Features
 
-Since 2016, the Video Popup plugin has been trusted by thousands of WordPress users. Thanks to its numerous features and high qualit and high quality, it remains the go-to solution for anyone looking to display videos in a modern and user-friendly way. The plugin's long-standing reputation reflects its reliability, flexibility, and commitment to excellence.
-
-### Summary of Key Features
-1. Create unlimited popups for YouTube, Vimeo, MP4, and WebM videos.
-2. Elegant, and Responsive Design.
-3. User-friendly builder in the Classic Editor for easy popup creation.
-4. Shortcode support for Gutenberg and any page builders.
-5. Public On-Page Load feature to display a video as a popup on multiple locations at once, like all posts or all pages.
-6. Detailed explanations under every option.
-7. Lightweight code for fast performance.
-
-And more!
+1. Easy to use - create a video popup in seconds with the Video Popup Builder, no code needed.
+2. Unlimited video popups for your YouTube (including Shorts), Vimeo, MP4, and WebM videos.
+3. Open the video popup on click, from any text link, a YouTube preview image, or your own image.
+4. Public On-Page Load: show a video popup automatically when the page loads. Perfect for video marketing, product launches, and announcements.
+5. Select where to show the On-Page Load popup (entire site, homepage, blog page, posts, pages, or a specific post or page).
+6. Choose who sees it: everyone, visitors only, or logged in users only, and set a cookie expiry so returning visitors don't see the same video again and again.
+7. `[video_popup]` shortcode for Gutenberg, the Classic Editor, and any page builder.
+8. Autoplay, mute, and Privacy Mode for YouTube (youtube-nocookie.com) and Vimeo.
+9. Modern, responsive popup design that works on all devices and major browsers.
+10. Lightweight and jQuery-free, optimized for performance.
+11. Shortcode Reference page in your dashboard, with examples you can copy in one click, and clear explanations under every option.
 
 ### Live Demos
 
-[Explore 30+ Live Demos](https://wp-time.com/video-popup-plugin-for-wordpress/#live-demo)
+See it in action before you install:
 
-### On-Page Load Feature
+* [All Live Demos](https://wp-time.com/video-popup-plugin-for-wordpress/#all-live-demos)
+* [On-Page Load](https://wp-time.com/public-on-page-load-video-popup-live-demo/) - a video popup that shows automatically when the page loads.
 
-With the Public On-Page Load, you can set up a video to automatically show as a popup on multiple locations at once, like all posts or all pages. This feature is perfect for video marketing and product promotion, ensuring your message instantly reaches every visitor without any clicks. Capture attention, boost engagement!
+### Video Popup Premium
 
-Live Demos:
+**Turn every video view into a sale.** Video Popup Premium adds a CTA button to any video popup, video ads with Promo Mode, a product video under the WooCommerce Add to Cart button, a custom video player for MP4 and WebM with your brand color, a watermark, scroll-triggered popups, and more designs. Your free popups keep working after the upgrade.
 
-* [Live Demo](https://wp-time.com/public-on-page-load-video-popup-live-demo/) - Basic design.
-* [Live Demo](https://wp-time.com/on-page-load-video-popup-delay-before-show-option-live-demo/) - Minimized design.
+* [Video Popup Premium](https://videopopup.net/?utm_source=repository&utm_medium=link&utm_campaign=video_popup_f#get-premium)
+* [Try Premium for Free](https://videopopup.net/try-premium/)
+* [Live Demos](https://wp-time.com/video-popup-plugin-for-wordpress/#all-live-demos)
 
-### Get Started
-
-Get started in just three simple steps:
-
-1. **[Install the Plugin](https://wp-time.com/video-popup-plugin-for-wordpress/#download-and-installation)**.
-2. **Create Your First Popup:** Follow the [step-by-step explanation](https://wp-time.com/video-popup-plugin-for-wordpress/#create-popup).
-3. **Set Up On-Page Load Popup:** Go to the **"Video Popup"** menu in your WordPress admin dashboard > **"Public On-Page Load"** and follow the instructions. You'll find detailed explanations for every option.
-
-### Get More Control. Get Premium.
-
-Make your Video Popups stand out, and elegant with many features in the Premium version!
-
-Get [Premium version](https://videopopup.net/?utm_source=repository&utm_medium=link&utm_campaign=video_popup_f) today.
+[youtube https://www.youtube.com/watch?v=LKr45mThAJU]
 
 ### You May Also Like - From Our Plugins
 
-[Preloader Plugin](https://wordpress.org/plugins/the-preloader/) - Add a preloader to your website easily in only 3 steps. Simple, fast, and compatible with all major browsers:
-[https://wordpress.org/plugins/the-preloader/](https://wordpress.org/plugins/the-preloader/)
+[Preloader Plugin](https://wordpress.org/plugins/the-preloader/) - Lightweight preloader and loading screen for WordPress. Set it up in 3 steps.
 
-[Extend Link Plugin](https://wordpress.org/plugins/extend-link/) - Link Options for WordPress Editor:
-[https://wordpress.org/plugins/extend-link/](https://wordpress.org/plugins/extend-link/)
+[Extend Link Plugin](https://wordpress.org/plugins/extend-link/) - Link Options for WordPress Editor.
 
 == Installation ==
 
-1. Download the plugin ZIP file.
-2. Log in to your WordPress admin dashboard.
-3. Go to Plugins > Add Plugin > Upload Plugin.
-4. Click "Choose File" and select the downloaded zip file.
-5. Click "Install Now".
-6. After installation completes, click "Activate Plugin".
+### Installation & Configuration
 
-1. After activation the plugin, you will find "Video Popup" menu in your WordPress admin dashboard:
-	* **General Settings:** Control the default options for all video popups on your site, except for the Public On-Page Load.
-	* **Public On-Page Load:** Set up a video to automatically show as a popup on specific locations.
-	* **Shortcode Reference:** Explanation of shortcode features and attributes, with examples and their corresponding outputs.
-2. If you are using a caching plugin, please clear your cache once to ensure the new Video Popup modal and style load correctly.
-3. Start creating video popups. Read [how to create a popup](https://wp-time.com/video-popup-plugin-for-wordpress/#create-popup) and check out the [Live Demos](https://wp-time.com/video-popup-plugin-for-wordpress/#live-demo).
+1. Upload the 'video-popup' folder to the '/wp-content/plugins/' directory, or install it from Plugins > Add Plugin.
+2. Activate the plugin through the Plugins menu in WordPress.
+3. To open a video popup on click: in the Classic Editor (or the Classic block), select some text, click the "Video Popup" button, enter your video URL, and insert. Or use the `[video_popup]` shortcode, for example: `[video_popup url="https://www.youtube.com/watch?v=VIDEO_ID" text="Watch My Video"]`.
+4. To show a video popup on page load: go to Video Popup > Public On-Page Load, enable it, enter your video URL, and choose where and for whom it appears.
+5. Go to Video Popup > General Settings to set the default options for all your click popups.
+6. Clear your site's cache if you're using a caching plugin.
+
+For every shortcode attribute with examples, go to Video Popup > Shortcode Reference.
+
+[Usage Guide](https://wp-time.com/video-popup-plugin-for-wordpress/#create-popup)
 
 == Frequently Asked Questions ==
 
-= Plugin Reference =
+### Does the video open on the same page?
 
-* [Plugin Reference](https://wp-time.com/video-popup-plugin-for-wordpress/)
-	* [Download and Installation](https://wp-time.com/video-popup-plugin-for-wordpress/#download-and-installation)
-	* [How to Create a Popup](https://wp-time.com/video-popup-plugin-for-wordpress/#create-popup)
-	* [Trigger Video Popup on a Link Click](https://wp-time.com/video-popup-plugin-for-wordpress/#trigger-vp)
-	* [Plugin FAQs](https://wp-time.com/video-popup-plugin-for-wordpress/#plugin-faq)
-	* [Support and Contact](https://wp-time.com/video-popup-plugin-for-wordpress/#contact)
+Yes. The video opens in a popup over your page with a dark overlay, so visitors watch it without leaving the page, and close it to continue browsing.
+
+### Which video sources are supported?
+
+YouTube (including Shorts and youtu.be links), Vimeo, and direct MP4 and WebM video files.
+
+### Can I use it for video marketing?
+
+Yes. Use the Public On-Page Load to show a promo video automatically to every visitor, on the pages you choose, and control who sees it and how often.
+
+### Does it work with Gutenberg and page builders?
+
+Yes. Use the `[video_popup]` shortcode anywhere shortcodes are supported, including Gutenberg and page builders, or use the Video Popup Builder in the Classic Editor and the Classic block.
+
+### Why does the video start muted on page load?
+
+Browsers block autoplay with sound. To make sure the video plays automatically in the Public On-Page Load popup, enable Mute along with Autoplay.
+
+### Where can I find more help?
+
+Go to Video Popup > Shortcode Reference and the FAQ section on the Public On-Page Load page inside your WordPress dashboard. You can also read the usage guide or contact us:
+
+* [Usage Guide](https://videopopup.net/documentation/)
+* [Contact us](https://wp-time.com/video-popup-plugin-for-wordpress/#contact)
 
 == Screenshots ==
 
 1. Video Popup.
 2. Video Popup Builder.
-3. Plugin Menu.
 
 == Changelog ==
 
-= 2.0.4 =
+= 2.5 =
+1. Redesigned settings pages: the General Settings page is now split into clear sections, and the Public On-Page Load page has new sections with a "Jump to" menu.
+2. Public On-Page Load: "Entire Site" can now exclude WooCommerce pages, posts, or pages.
+3. New Shortcode Reference page, with a "Jump to" menu and examples you can copy in one click.
+4. Fixed: video links added to the page after it loads now open in the popup.
+5. Fixed: a title with quotes (") no longer breaks the link created by the Video Popup Builder.
+6. Bug fixes and improvements.
 
-- Fixed: Direct video URLs with query parameters now work correctly.
-- Fixed: Compatibility issue with Google Analytics consent mode.
-- General improvements.
+All your popups and settings are kept. Enjoy!
+
+= 2.0.4 =
+1. Fixed: Direct video URLs with query parameters now work correctly.
+2. Fixed: Compatibility issue with Google Analytics consent mode.
+3. General improvements.
 
 Note: If you are using a caching plugin, please clear your cache once to ensure the update is applied correctly.
 
 = 2.0.3 =
-
-- Added playsInline support for MP4 videos to prevent forced fullscreen playback on mobile devices and improve the viewing experience.
-- Improved the settings structure.
+1. Added playsInline support for MP4 videos to prevent forced fullscreen playback on mobile devices and improve the viewing experience.
+2. Improved the settings structure.
 
 Note: If you are using a caching plugin, please clear your cache once to ensure the update is applied correctly.
 
 = 2.0.2 =
-
-Core improvements.
+1. Core improvements.
 
 After updating, no action is required on your part. Enjoy!
 
 = 2.0.1 =
-
-Fixed an issue that prevented MP4 and WebM videos from autoplaying in On Click popups. Autoplay now works properly even without muted sound for all supported video types (YouTube, Vimeo, MP4, and WebM) in On Click popups only. However, when using the Public On-Page Load feature, the video must be muted to ensure autoplay works due to browser autoplay policies.
+1. Fixed an issue that prevented MP4 and WebM videos from autoplaying in On Click popups. Autoplay now works properly even without muted sound for all supported video types (YouTube, Vimeo, MP4, and WebM) in On Click popups only. However, when using the Public On-Page Load feature, the video must be muted to ensure autoplay works due to browser autoplay policies.
 
 Note: If you are using a caching plugin, please clear your cache once to ensure the update is applied correctly.
 
 = 2.0.0 =
-
-Enjoy a **new experience** with a **modern** and **responsive** popup design, the **Powerful New On-Page Load** feature, improved performance, and more!
-
-Version **2.0.0** is fully **jQuery-free** and built with clean, modern code for maximum speed and stability. Plus, a built-in **debug mode** makes it easy to detect **JavaScript** issues.
-
-Version **2.0.0** is built with performance in mind, ensuring compatibility with modern web standards while maintaining lightweight and efficient operation.
-
-With version **2.0.0**, creating elegant and effective video popups has never been easier or more flexible!
-
-[Explore 30+ Live Demos](https://wp-time.com/video-popup-plugin-for-wordpress/#live-demo)
-
-**Is the usage method still the same?**
-Yes! The same builder and shortcode are still used and remain core to the plugin. We have completely redeveloped the plugin without changing the usage method.
-
-**After updating to 2.0.0, will my previously created popups continue to work?**
-Yes! All your popups created with any version in your content will continue to work seamlessly without the need for any edits! But, if you previously used the old On-Page Load feature, it has been completely re-developed and renamed to "Public On-Page Load", so you will need to enable it and set it up if you wish to use it.
-
-**Note after updating to 2.0.0:** If you are using a caching plugin, please clear your cache once to ensure the new Video Popup modal and style load correctly.
-
-Enjoy!
+* Everything has changed in this version: a modern and responsive popup design, the new Public On-Page Load feature, improved performance, and more.
+* Fully jQuery-free, with a built-in debug mode to detect JavaScript issues.
+* The same builder and shortcode are still used. All your popups created with any version continue to work without any edits.
+* The old On-Page Load feature has been re-developed and renamed to "Public On-Page Load", so you will need to enable it and set it up if you wish to use it.
+* If you are using a caching plugin, please clear your cache once to ensure the new Video Popup modal and style load correctly.
 
 = Earlier versions =
-
 [Changelog of Earlier Versions](https://wp-time.com/changelog-of-earlier-free-versions-video-popup-plugin/)
+
+== Upgrade Notice ==
+
+= 2.5 =
+Redesigned settings pages, a new Shortcode Reference page, and bug fixes. All your popups and settings are kept.

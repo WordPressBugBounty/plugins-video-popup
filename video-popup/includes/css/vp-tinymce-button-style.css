@@ -119,8 +119,16 @@
 .mce-vp-general-style-btn.mce-vp-get-premium-btn > button:hover,
 .mce-vp-general-style-btn.mce-vp-get-premium-btn > button:focus,
 .mce-vp-general-style-btn.mce-vp-get-premium-btn > button:active{
-    background: linear-gradient(135deg, #1279f8 0%, #10b5cb 100%) !important;
-    border-color:#10b5cb !important;
+    background: #0A72EE !important;
+    border-color:#0A72EE !important;
+}
+
+.mce-vp-get-premium-btn > button:hover,
+.mce-vp-get-premium-btn > button:focus,
+.mce-vp-general-style-btn.mce-vp-get-premium-btn > button:hover,
+.mce-vp-general-style-btn.mce-vp-get-premium-btn > button:focus{
+    background: #2487FF !important;
+    border-color:#2487FF !important;
 }
 
 .mce-vp-general-style-btn.mce-vp-get-premium-btn,
@@ -131,10 +139,54 @@
 .mce-vp-get-premium-btn:hover,
 .mce-vp-get-premium-btn:focus,
 .mce-vp-get-premium-btn:active{
-    border-color:#10b5cb !important;
+    border-color:#0A72EE !important;
 }
 
 .mce-vp-get-premium-btn > button:before{
+    line-height:21px !important;
+    content: "";
+    width: 14px;
+    height: 14px;
+    background: url("../images/star-white.svg") no-repeat center;
+    background-size: contain;
+    display: inline-block;
+    position:relative;
+    top: 2px;
+    margin-right: 4px;
+}
+
+.mce-vp-promo-mode-btn > button,
+.mce-vp-promo-mode-btn > button:hover,
+.mce-vp-promo-mode-btn > button:focus,
+.mce-vp-promo-mode-btn > button:active,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn > button,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn > button:hover,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn > button:focus,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn > button:active{
+    background: linear-gradient(135deg, #FF4D6D, #FF8A3D) !important;
+    border-color:#FF8A3D !important;
+}
+
+.mce-vp-promo-mode-btn > button:hover,
+.mce-vp-promo-mode-btn > button:focus,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn > button:hover,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn > button:focus{
+    background: linear-gradient(135deg, #FF6683, #FFA05C) !important;
+    border-color:#FFA05C !important;
+}
+
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn:hover,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn:focus,
+.mce-vp-general-style-btn.mce-vp-promo-mode-btn:active,
+.mce-vp-promo-mode-btn,
+.mce-vp-promo-mode-btn:hover,
+.mce-vp-promo-mode-btn:focus,
+.mce-vp-promo-mode-btn:active{
+    border-color:#FF8A3D !important;
+}
+
+.mce-vp-promo-mode-btn > button:before{
     line-height:21px !important;
     content: "";
     width: 14px;
@@ -195,14 +247,7 @@
 
 #video-popup-dialog{
     width: 100% !important;
-    max-width: 75vw !important;
-    height: auto !important;
-    max-height: 85vh !important;
-}
-
-#video-popup-dialog{
-    width: 100% !important;
-    max-width: 75vw !important;
+    max-width: 82vw !important;
     height: auto !important;
     max-height: 90vh !important;
     margin:0 auto !important;
@@ -239,7 +284,7 @@
     position: relative !important;
     width: 40px !important;
     height: 22px !important;
-    background: #D5D5D5 !important;
+    background: #abb3bf !important;
     border-radius: 11px !important;
     border: none !important;
     cursor: pointer !important;
@@ -307,7 +352,8 @@
 }
 
 label.vp-star-label{
-    color: #692cd0 !important;
+    color: #0e6cc9 !important;
+    font-weight: 600;
 }
 
 label.vp-star-label:before{
@@ -324,6 +370,9 @@ label.vp-star-label:before{
 
 #video-popup-dialog .mce-checkbox.mce-disabled,
 #video-popup-dialog .mce-disabled.mce-checkbox{
-    background: #692cd0 !important;
-    opacity:0.7;
+    opacity:0.5 !important;
+}
+
+#video-popup-dialog .mce-checkbox.mce-vp-premium_checkbox{
+    background: #1283F1 !important;
 }

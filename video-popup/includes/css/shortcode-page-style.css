@@ -1,6 +1,7 @@
 .vp-shortcode-page {
     display: block;
     max-width: 1260px;
+    width: 94%;
     margin: 30px auto;
     color: #555;
     font-size: 14px;
@@ -12,6 +13,17 @@
     padding: 0;
     font-size: 14px;
     margin-bottom: 15px;
+}
+
+/* Content links (same as the premium version). Buttons are excluded so they keep their white text:
+   .vp-get-premium = "Get Premium Version" buttons, .vp-cta-btn = Premium CTA card buttons */
+.vp-shortcode-page a:not(.vp-get-premium):not(.vp-cta-btn){
+    color: #3858e9 !important;
+    text-decoration: underline !important;
+}
+
+.vp-shortcode-page a:not(.vp-get-premium):not(.vp-cta-btn):hover {
+    text-decoration: none !important;
 }
 
 .vp-section p em{
@@ -54,6 +66,12 @@
     margin-bottom: 30px;
     position: relative;
     box-sizing: border-box;
+}
+
+.vp-section.vp-builder-cta{
+    background: none;
+    padding: 0;
+    border: 0;
 }
 
 .vp-section h2, .vp-section h3{
@@ -136,12 +154,12 @@ pre.vp-code-sample{
 }
 
 .vp-premium_features {
-    border-left: 4px solid #692cd0;
+    border-left: 4px solid #1283F1;
 }
 
 .vp-premium_features .vp-list-table code {
-    color: #692cd0;
-    border-color: #692cd0;
+    color: #3b7cbc;
+    border-color: #1283F1;
 }
 
 .vp-shortcode-page .vp-tooltip{
@@ -184,10 +202,28 @@ pre.vp-code-sample{
 .vp-premium-btn a.vp-get-premium:hover,
 .vp-premium-btn a.vp-get-premium:active,
 .vp-premium-btn a.vp-get-premium:focus{
-  background: linear-gradient(135deg, #1279f8 0%, #10b5cb 100%);
-  border-color:#10b5cb;
-  color:#fff;
-  font-weight:500;
+    background: #0A72EE;
+    border-color: #0A72EE;
+    color: #fff;
+    font-weight: 500;
+    border-radius: 4px;
+    padding: 0px 16px;
+    font-size: 13px;
+    box-shadow: 0 2px 10px rgba(10, 114, 238, 0.35);
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    min-height: 40px;
+    line-height: 2;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none !important;
+}
+
+.vp-premium-btn a.vp-get-premium:hover,
+.vp-premium-btn a.vp-get-premium:focus{
+    background: #2487FF;
+    border-color: #2487FF;
+    box-shadow: 0 4px 16px rgba(10, 114, 238, 0.5);
+    color: #fff;
 }
 
 .vp-premium-btn a.vp-get-premium:before {
@@ -198,177 +234,417 @@ pre.vp-code-sample{
     background-size: contain;
     display: inline-block;
     position:relative;
-    top: 2px;
+    top: 1px;
     margin-right: 4px;
     color:#fff;
 }
 
-.vp-premium-cta {
-    background: #E9F5FC;
-    border: 1px solid rgba(18,121,248,0.2);
-    border-radius: 16px;
-    padding: 32px;
-    box-shadow: 0 4px 24px rgba(18,121,248,0.08);
+html {
+    scroll-behavior: smooth;
 }
 
-.vp-premium-content {
-    display: grid;
-    grid-template-columns: 72px 1fr auto;
-    gap: 28px;
-    align-items: center;
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 }
 
-.vp-premium-icon {
-    width: 90px;
-    height: 90px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
+.vp-shortcode-page .vp-section { scroll-margin-top: 60px; }
 
-.vp-premium-icon svg {
-    width: 70px;
-    height: 70px;
-}
+/* Rows linked directly from the update notice (e.g. #vp-click-cta-attributes) */
+.vp-shortcode-page tr[id] { scroll-margin-top: 60px; }
 
-.vp-premium-text h3 {
-    font-size: 20px !important;
-    font-weight: 700 !important;
-    color: #081A52 !important;
-    margin: 0 0 16px 0 !important;
-    padding: 0 !important;
-}
+.vp-shortcode-page .vp-toc-list { list-style: decimal; margin: 0 0 0 22px; padding: 0; columns: 2; column-gap: 40px; }
+.vp-shortcode-page .vp-toc-list li { margin: 0 0 8px 0; break-inside: avoid; font-size: 14px; line-height: 1.5; }
+.vp-shortcode-page .vp-toc-list ul { list-style: disc; margin: 6px 0 0 20px; padding: 0; }
+.vp-shortcode-page .vp-toc-list a { text-decoration: none; }
+.vp-shortcode-page .vp-toc-list a:hover { text-decoration: underline; }
 
-.vp-premium-text p {
-    font-size: 14px;
-    color: #2a3f6e;
-    line-height: 1.6;
-    margin: 0 0 16px 0;
-    font-weight: 500;
-}
-
-.vp-premium-highlight {
-    color: #0d8f3d;
-}
-
-.vp-premium-features {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.vp-premium-features span {
-    font-size: 12px;
-    color: #081A52;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.vp-premium-features span::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    background: #16a34a;
-    border-radius: 50%;
-    display: inline-block;
-}
-
-.vp-premium-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    flex-shrink: 0;
-    min-width: 150px;
-}
-
-.vp-btn-primary {
-    background: linear-gradient(135deg, #1279f8 0%, #10b5cb 100%);
-    color: #ffffff !important;
-    padding: 12px 20px;
-    border-radius: 50px;
-    text-decoration: none !important;
-    font-weight: 700;
-    font-size: 14px;
+/* Back to top button */
+.vp-back-to-top {
+    position: fixed;
+    inset-inline-end: 24px;
+    bottom: 34px;
+    right: 24px;
+    z-index: 9999;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    white-space: nowrap;
-    transition: all 0.3s ease;
-    box-shadow: 0 8px 25px rgba(18,121,248,0.3);
-}
-
-.vp-btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 35px rgba(18,121,248,0.45);
-    color: #ffffff !important;
-    text-decoration: none !important;
-}
-
-.vp-btn-secondary {
-    color: #081A52 !important;
-    border: 2px solid rgba(18,121,248,0.35) !important;
+    gap: 6px;
     padding: 10px 16px;
-    border-radius: 50px;
-    text-decoration: none !important;
-    font-weight: 600;
+    background: #3858E9;
+    color: #fff;
+    border: 0;
+    border-radius: 24px;
     font-size: 13px;
-    text-align: center;
-    display: block;
-    transition: all 0.3s ease;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease, background 0.2s ease;
 }
 
-.vp-btn-secondary:hover {
-    background: rgba(18,121,248,0.08);
-    border-color: #1279f8 !important;
-    color: #1279f8 !important;
-    transform: translateY(-2px);
+.vp-back-to-top.vp-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.vp-back-to-top:hover,
+.vp-back-to-top:focus {
+    background: #2145E6;
+}
+
+@media (max-width: 600px) {
+    .vp-back-to-top {
+        inset-inline-end: 14px;
+        bottom: 14px;
+    }
+}
+
+@media (max-width: 782px) {
+    .vp-shortcode-page .vp-toc-list { columns: 1; }
+}
+
+#vp-more-plugins{
+    border-left: 4px solid #10b5cb;
+}
+
+#vp-common-mistakes{
+    border-left: 4px solid #f59e0b;
+}
+
+#vp-advanced-attributes{
+    border-left: 4px solid #1283F1;
+}
+
+#vp-opl-shortcode{
+    border-left: 4px solid #1EC289;
+}
+
+#vp-promo-mode{
+    border-left: 4px solid #993aba;
+}
+
+/* ==========================================================================
+   Utility classes (moved from inline style="" attributes)
+   !important keeps them as strong as the inline styles they replaced,
+   so they win over the general rules above (e.g. .vp-section p:last-child).
+   ========================================================================== */
+
+/* Page intro paragraph under the main title */
+.vp-shortcode-page .vp-page-intro {
+    padding: 0 !important;
+    font-size: 18px !important;
+    margin: 0 0 30px 0 !important;
+}
+
+/* Titles in "You May Also Like" */
+.vp-shortcode-page .vp-plugin-title {
+    margin: 0 0 10px 0 !important;
+    font-size: 16px !important;
+}
+
+/* Highlighted part inside a code sample (e.g. "_opl") */
+.vp-shortcode-page .vp-code-highlight {
+    color: #d6336c !important;
+}
+
+/* Bullet lists */
+.vp-shortcode-page .vp-list-disc {
+    list-style: disc !important;
+    padding-left: 20px !important;
+}
+
+/* Code sample heights */
+.vp-shortcode-page .vp-code-h45  { height: 45px !important; }
+.vp-shortcode-page .vp-code-h65  { height: 65px !important; }
+.vp-shortcode-page .vp-code-h85  { height: 85px !important; }
+.vp-shortcode-page .vp-code-h105 { height: 105px !important; }
+.vp-shortcode-page .vp-code-h120 { height: 120px !important; }
+
+/* Spacing */
+.vp-shortcode-page .vp-mt-0  { margin-top: 0 !important; }
+.vp-shortcode-page .vp-mt-15 { margin-top: 15px !important; }
+.vp-shortcode-page .vp-mt-20 { margin-top: 20px !important; }
+
+.vp-shortcode-page .vp-mb-0  { margin-bottom: 0 !important; }
+.vp-shortcode-page .vp-mb-5  { margin-bottom: 5px !important; }
+.vp-shortcode-page .vp-mb-8  { margin-bottom: 8px !important; }
+.vp-shortcode-page .vp-mb-10 { margin-bottom: 10px !important; }
+.vp-shortcode-page .vp-mb-15 { margin-bottom: 15px !important; }
+.vp-shortcode-page .vp-mb-20 { margin-bottom: 20px !important; }
+
+.vp-shortcode-page .vp-my-15 { margin: 15px 0 15px 0 !important; }
+
+/* ==========================================================================
+   Docs look (Shortcode Reference): a "Jump to" bar that sticks to the top while
+   scrolling (js/opl-nav-jump-to.js), clean full-width section cards, small "Premium"
+   badges, and dark code samples with a Copy button
+   ========================================================================== */
+
+/* "Jump to" bar (the same look as the On-Page Load settings page) */
+.vp-shortcode-page .vp-ref-toc {
+    margin: 0 0 30px 0;
+    padding: 18px 26px;
+    background: #fff;
+    border: 1px solid #e2e4e7;
+}
+
+.vp-shortcode-page .vp-ref-toc h2 {
+    margin: 0 0 12px 0;
+    padding: 0;
+    color: #081A52;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.vp-shortcode-page .vp-ref-toc .vp-toc-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: auto;
+}
+
+/* The list has sub-items (FAQ, Demos & Examples): every link becomes its own pill */
+.vp-shortcode-page .vp-ref-toc .vp-toc-list li,
+.vp-shortcode-page .vp-ref-toc .vp-toc-list ul,
+.vp-shortcode-page .vp-ref-toc .vp-toc-list strong {
+    display: contents;
+}
+
+.vp-shortcode-page .vp-ref-toc .vp-toc-list a {
+    display: inline-block;
+    padding: 6px 14px;
+    background: #f3f6fd;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    color: #3858e9 !important;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.5;
     text-decoration: none !important;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .vp-builder-container {
-        padding: 20px;
-    }
+.vp-shortcode-page .vp-ref-toc .vp-toc-list a:hover,
+.vp-shortcode-page .vp-ref-toc .vp-toc-list a:focus,
+.vp-shortcode-page .vp-ref-toc .vp-toc-list a.vp-toc-active {
+    background: #3858e9;
+    border-color: #3858e9;
+    color: #fff !important;
+}
 
-    .vp-builder-header h1 {
-        font-size: 24px;
-    }
+/* Spacer created by the script, keeps the page height stable while the bar is fixed */
+.vp-shortcode-page .vp-toc-placeholder {
+    display: none;
+}
 
-    .vp-builder-section h2 {
-        font-size: 20px;
-    }
+.vp-shortcode-page .vp-toc-placeholder.vp-active {
+    display: block;
+}
 
-    .vp-builder-section h3 {
-        font-size: 16px;
-    }
+/* Compact fixed state while scrolling */
+.vp-shortcode-page .vp-ref-toc.vp-toc-fixed {
+    position: fixed;
+    z-index: 9980;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px 14px;
+    border-color: #d7dff0;
+    border-bottom: 0;
+    box-shadow: 0 4px 14px rgba(8, 26, 82, 0.12);
+}
 
-    .vp-screenshots-grid {
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 10px;
+.vp-shortcode-page .vp-ref-toc.vp-toc-fixed h2 {
+    display: none;
+}
+
+.vp-shortcode-page .vp-ref-toc.vp-toc-fixed .vp-toc-list {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 2px 1px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.vp-shortcode-page .vp-ref-toc.vp-toc-fixed .vp-toc-list::-webkit-scrollbar {
+    display: none;
+}
+
+.vp-shortcode-page .vp-ref-toc.vp-toc-fixed .vp-toc-list a {
+    padding: 4px 11px;
+    font-size: 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .vp-shortcode-page .vp-ref-toc.vp-toc-fixed {
+        animation: vpRefTocIn 0.2s ease;
     }
 }
 
-@media (max-width: 768px) {
-    .vp-premium-content {
-        grid-template-columns: 1fr;
-        text-align: center;
-    }
+@keyframes vpRefTocIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
 
-    .vp-premium-icon {
-        margin: 0 auto;
-    }
+/* Section cards */
+.vp-shortcode-page .vp-section {
+    padding: 24px 26px;
+    border: 1px solid #e2e4e7;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
 
-    .vp-premium-features {
-        justify-content: center;
-    }
+.vp-shortcode-page .vp-section.vp-builder-cta {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
 
-    .vp-premium-actions {
-        width: 100%;
-        min-width: unset;
+.vp-shortcode-page .vp-section > h2 {
+    font-size: 20px;
+}
+
+/* No colored side borders: every section looks the same */
+#vp-more-plugins,
+#vp-common-mistakes,
+#vp-advanced-attributes,
+#vp-opl-shortcode,
+#vp-promo-mode {
+    border-left: 1px solid #e2e4e7;
+}
+
+/* Wide tables scroll inside their own box on small screens, never the whole page */
+.vp-shortcode-page .vp-table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* "Premium" badge next to a title */
+.vp-shortcode-page .vp-badge-premium {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    vertical-align: middle;
+    border-radius: 999px;
+    background: #eef3ff;
+    color: #2145e6;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+}
+
+/* Inside a "Jump to" pill: a smaller badge that follows the pill colors */
+.vp-shortcode-page .vp-ref-toc .vp-badge-premium {
+    margin-left: 4px;
+    padding: 0 6px;
+    background: rgba(56, 88, 233, 0.12);
+    color: inherit;
+    font-size: 10px;
+}
+
+.vp-shortcode-page .vp-ref-toc a:hover .vp-badge-premium,
+.vp-shortcode-page .vp-ref-toc a:focus .vp-badge-premium,
+.vp-shortcode-page .vp-ref-toc a.vp-toc-active .vp-badge-premium {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+/* A quiet line at the end of each Premium section */
+.vp-shortcode-page .vp-premium-note {
+    margin: 18px 0 0 0 !important;
+    padding-top: 14px;
+    border-top: 1px solid #f0f0f1;
+    color: #646970;
+    font-size: 13px !important;
+}
+
+/* Dark code samples */
+.vp-shortcode-page .vp-code-wrap {
+    position: relative;
+}
+
+.vp-shortcode-page .vp-code-sample {
+    display: block;
+    box-sizing: border-box;
+    padding: 12px 84px 12px 14px;
+    background: #1e2230 !important;
+    border: 1px solid #1e2230;
+    border-radius: 8px;
+    color: #e6e9f2;
+    font-family: Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    cursor: text;
+}
+
+.vp-shortcode-page .vp-code-sample:focus {
+    border-color: #3858e9;
+    box-shadow: 0 0 0 1px #3858e9;
+    outline: 0;
+}
+
+.vp-shortcode-page .vp-code-sample::selection {
+    background: #3858e9;
+    color: #fff;
+}
+
+.vp-shortcode-page .vp-code-copy {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
+    color: #e6e9f2;
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.vp-shortcode-page .vp-code-copy:hover,
+.vp-shortcode-page .vp-code-copy:focus {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+.vp-shortcode-page .vp-code-copy.vp-copied {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #fff;
+}
+
+/* "You May Also Like": a lighter card */
+.vp-shortcode-page #vp-more-plugins {
+    background: #f6f7f7;
+    border: 1px dashed #dcdcde;
+    box-shadow: none;
+}
+
+.vp-shortcode-page #vp-more-plugins h2 {
+    font-size: 15px;
+    color: #50575e;
+}
+
+.vp-shortcode-page #vp-more-plugins .vp-plugin-title {
+    font-size: 14px !important;
+}
+
+.vp-shortcode-page #vp-more-plugins p {
+    color: #646970;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    .vp-shortcode-page .vp-ref-toc {
+        padding: 16px;
     }
 }

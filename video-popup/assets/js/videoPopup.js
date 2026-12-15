@@ -3,7 +3,7 @@
  * Core library that manages the popup display, video embedding, and all related functionality
  * 
  * @author   Alobaidi
- * @version  2.0.4
+ * @version  2.5
  */
 
 
@@ -41,22 +41,24 @@ class VideoPopup {
      * Adds click event listeners to video links
      */
     addClickListener() {
-        document.querySelectorAll('a.vp-a, a.vp-s').forEach(link => {
-            link.addEventListener('click', async (e) => {
+        document.addEventListener('click', async (e) => {
 
-                if ( link.classList.contains('vp-a') ) {
-                    e.preventDefault();
-                    link.blur();
-                    await this.openPopup(link, true);
-                }
+            const link = e.target.closest('a.vp-a, a.vp-s');
 
-                else if ( link.classList.contains('vp-s') ) {
-                    e.preventDefault();
-                    link.blur();
-                    await this.openPopup(link, false);
-                }
-        
-            });
+            if ( !link ) return;
+
+            if ( link.classList.contains('vp-a') ) {
+                e.preventDefault();
+                link.blur();
+                await this.openPopup(link, true);
+            }
+
+            else if ( link.classList.contains('vp-s') ) {
+                e.preventDefault();
+                link.blur();
+                await this.openPopup(link, false);
+            }
+
         });
     }
 
@@ -380,6 +382,11 @@ class VideoPopup {
         
         const currentPopup = document.querySelector('.vp-show');
         if ( currentPopup ) {
+            if ( currentPopup._vpEscHandler ) {
+                document.removeEventListener('keydown', currentPopup._vpEscHandler);
+                delete currentPopup._vpEscHandler;
+            }
+
             currentPopup.classList.remove('vp-show');
             currentPopup.remove();
         }
@@ -443,12 +450,14 @@ class VideoPopup {
         });
 
         // Allows closing popup by ESC key
-        document.addEventListener('keydown', async (e) => {
+        const onKeyDown = async (e) => {
             const isShowPopup = document.querySelector('.vp-show'); // Current Popup
             if ( e.key === 'Escape' && isShowPopup ) {
                 await this.closePopup();
             }
-        });
+        };
+        popup._vpEscHandler = onKeyDown;
+        document.addEventListener('keydown', onKeyDown);
 
         this.debug(data);
     }
@@ -459,6 +468,11 @@ class VideoPopup {
     async closePopup() {
         const popup = document.querySelector('.vp-show');
         if (popup) {
+            if ( popup._vpEscHandler ) {
+                document.removeEventListener('keydown', popup._vpEscHandler);
+                delete popup._vpEscHandler;
+            }
+
             popup.classList.remove('vp-show');
             await new Promise(resolve => setTimeout(resolve, 500));
             popup.remove();
@@ -550,7 +564,6 @@ class VideoPopupOnPageLoad extends VideoPopup {
     
     async closePopup() {
         await super.closePopup();
-        delete this;
     }
 }
 

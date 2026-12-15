@@ -1,0 +1,98 @@
+.vp-cta { margin: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.vp-cta * { box-sizing: border-box; }
+
+.vp-general-settings-form.vp-settings-form:has(.vp-cta) { margin-bottom: 0; }
+
+.vp-cta-card { position: relative; overflow: hidden; border-radius: 24px; padding: 32px;
+    background: radial-gradient(520px 260px at 100% 0, rgba(10, 114, 238, .32), transparent 70%), linear-gradient(160deg, #0B1424, #05080F);
+    border: 1px solid rgba(255, 255, 255, .08); color: #9BA6BC;
+    display: flex; flex-wrap: wrap; gap: 28px; align-items: center; }
+.vp-cta-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #0A72EE, #8BC1FF); }
+
+.vp-cta-main { flex: 1 1 340px; min-width: 0; }
+.vp-cta-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.vp-cta-logo { width: 52px; height: 52px; flex: 0 0 auto; filter: drop-shadow(0 0 14px rgba(10, 114, 238, .75)); }
+.vp-cta-logo svg { width: 100%; height: 100%; display: block; }
+.vp-cta-title { margin: 0 !important; padding: 0 !important; font-family: inherit !important; font-size: 24px !important; font-weight: 700 !important; color: #fff !important; line-height: 1.25 !important; }
+.vp-cta-title span { color: #8BC1FF; }
+.vp-cta-sub { margin: 4px 0 0 !important; font-size: 15px !important; color: #C7D1E4 !important; font-weight: 600; }
+
+.vp-cta-offer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: linear-gradient(135deg, #0A72EE, #06306B); color: #fff;
+    border: 1px solid rgba(108, 178, 255, .35); padding: 12px 16px; border-radius: 14px; margin-bottom: 16px;
+    font-size: 15px; font-weight: 600; line-height: 1.5; box-shadow: 0 12px 30px -14px #0A72EE; }
+.vp-cta-offer-badge { background: #fff; color: #05080F; font-weight: 700; font-size: 13px;
+    padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+
+.vp-cta-note { font-size: 15px !important; line-height: 1.65 !important; color: #9BA6BC !important; margin: 0 0 16px !important; }
+.vp-cta-note .vp-cta-hl { color: #8BC1FF; font-weight: 700; }
+/* Links inside the card text (such as "see a screenshot"): light blue on the dark card, underlined.
+   Strong enough to beat the link color of the Shortcode Reference page (shortcode-page-style.css). */
+.vp-cta .vp-cta-card .vp-cta-note a:not(.vp-cta-btn),
+.vp-cta .vp-cta-card .vp-cta-note a:not(.vp-cta-btn):visited { color: #8BC1FF !important; text-decoration: underline !important; }
+.vp-cta .vp-cta-card .vp-cta-note a:not(.vp-cta-btn):hover,
+.vp-cta .vp-cta-card .vp-cta-note a:not(.vp-cta-btn):focus { color: #fff !important; }
+.vp-cta-note strong { color: #4ADE80; font-weight: 600; display: block; margin-top: 10px; font-size: 13px; }
+
+.vp-cta-feats { display: flex; flex-wrap: wrap; gap: 8px; }
+.vp-cta-feats span { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600;
+    color: #fff; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12); padding: 7px 13px; border-radius: 999px; }
+.vp-cta-feats span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #0A72EE; box-shadow: 0 0 0 3px rgba(10, 114, 238, .25); flex: 0 0 auto; }
+
+.vp-cta-actions { display: flex; flex-direction: column; gap: 10px; flex: 1 1 200px; min-width: 200px; max-width: 100%; }
+.vp-cta-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1; padding: 15px 24px; border-radius: 999px !important;
+    text-decoration: none !important; transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease; white-space: nowrap; }
+.vp-cta-btn:focus { outline: 2px solid #8BC1FF; outline-offset: 3px; box-shadow: none; }
+.vp-cta-btn-main { background: #0A72EE; color: #fff !important; box-shadow: 0 0 34px -6px #0A72EE; }
+.vp-cta-btn-main:hover, .vp-cta-btn-main:focus { background: #2487FF; transform: translateY(-2px); color: #fff !important; }
+.vp-cta-btn-main svg { width: 17px; height: 17px; }
+.vp-cta-btn-video { background: linear-gradient(135deg, #FF4D6D, #FF8A3D); color: #fff !important; box-shadow: 0 0 34px -8px rgba(255, 90, 90, .75); }
+.vp-cta-btn-video:hover, .vp-cta-btn-video:focus { background: linear-gradient(135deg, #FF6683, #FFA05C); transform: translateY(-2px); color: #fff !important; }
+.vp-cta-btn-video svg { width: 20px; height: 20px; }
+.vp-cta-btn-alt { background: transparent; color: #fff !important; border: 1px solid rgba(255, 255, 255, .28) !important; font-weight: 700; padding: 12px 22px; font-size: 14px; }
+.vp-cta-btn-alt:hover, .vp-cta-btn-alt:focus { border-color: #fff !important; transform: translateY(-2px); color: #fff !important; }
+/* "Try Premium for Free!": a solid green (the same as the admin promo box), a little darker on hover */
+.vp-cta-btn-alt.vp-cta-btn-green { background: #16A34A; border-color: #16A34A !important; }
+.vp-cta-btn-alt.vp-cta-btn-green:hover, .vp-cta-btn-alt.vp-cta-btn-green:focus { background: #15803D; border-color: #15803D !important; }
+
+/* Minimize / Expand button (top right corner of the card) */
+.vp-cta-toggle { position: absolute; top: 14px; right: 14px; z-index: 2; display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; padding: 0; margin: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(255, 255, 255, .08); color: #C7D1E4; border: 1px solid rgba(255, 255, 255, .18);
+    transition: background .16s ease, color .16s ease, border-color .16s ease; }
+.vp-cta-toggle:hover, .vp-cta-toggle:focus { background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .35); }
+.vp-cta-toggle:focus { outline: 2px solid #8BC1FF; outline-offset: 2px; }
+.vp-cta-toggle svg { width: 16px; height: 16px; transition: transform .2s ease; }
+
+/* Minimized: a slim bar with the logo, the title, and the main button */
+html.vp-cta-is-min .vp-cta-card { padding: 14px 60px 14px 20px; gap: 16px; border-radius: 16px; flex-wrap: nowrap; }
+html.vp-cta-is-min .vp-cta-main { flex: 1 1 auto; }
+html.vp-cta-is-min .vp-cta-head { margin-bottom: 0; gap: 12px; }
+html.vp-cta-is-min .vp-cta-logo { width: 34px; height: 34px; }
+html.vp-cta-is-min .vp-cta-title { font-size: 18px !important; }
+html.vp-cta-is-min .vp-cta-sub,
+html.vp-cta-is-min .vp-cta-offer,
+html.vp-cta-is-min .vp-cta-note,
+html.vp-cta-is-min .vp-cta-feats,
+html.vp-cta-is-min .vp-cta-btn-video,
+html.vp-cta-is-min .vp-cta-btn-alt { display: none !important; }
+html.vp-cta-is-min .vp-cta-actions { flex: 0 0 auto; flex-direction: row; min-width: 0; }
+html.vp-cta-is-min .vp-cta-btn-main { padding: 11px 20px; font-size: 14px; }
+html.vp-cta-is-min .vp-cta-toggle { top: 50%; margin-top: -15px; }
+html.vp-cta-is-min .vp-cta-toggle svg { transform: rotate(180deg); }
+
+@media (max-width: 600px) {
+    html.vp-cta-is-min .vp-cta-card { flex-wrap: wrap; padding: 14px 56px 14px 16px; }
+    html.vp-cta-is-min .vp-cta-actions { flex: 1 1 100%; }
+    html.vp-cta-is-min .vp-cta-btn-main { width: 100%; }
+    html.vp-cta-is-min .vp-cta-toggle { top: 14px; margin-top: 0; }
+}
+
+@media (max-width: 600px) {
+    .vp-cta-card { padding: 24px 18px; gap: 20px; border-radius: 20px; }
+    .vp-cta-title { font-size: 19px !important; }
+    .vp-cta-logo { width: 44px; height: 44px; }
+    .vp-cta-offer { font-size: 14px; }
+    .vp-cta-feats span { font-size: 13px; padding: 6px 11px; }
+}

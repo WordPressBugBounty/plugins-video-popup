@@ -100,85 +100,51 @@ class Video_Popup_Get_Started {
             return;
         }
 
-        if ( !get_option($this->get_const('settings_key') . '_admin_notify') ) {
-            update_option($this->get_const('settings_key') . '_admin_notify', 'shown');
-        }
-
-        wp_enqueue_style(
-            $this->get_const('plugin_id') . '_vp-tooltip-builder-page',
-            $this->get_const('plugin_url') . 'includes/css/vp-tooltip.css',
-            array(),
-            $this->get_const('plugin_version')
-        );
-
         wp_enqueue_style(
             $this->get_const('plugin_id') . '_vp-builder-page-style',
             $this->get_const('plugin_url') . 'includes/css/builder-page-style.css',
             array(),
             $this->get_const('plugin_version')
         );
+
+        wp_enqueue_style(
+            $this->get_const('plugin_id') . '_vp-cta',
+            $this->get_const('plugin_url') . 'includes/css/vp-cta.css',
+            array(),
+            $this->get_const('plugin_version')
+        );
+
+        // Premium CTA card "Minimize" button (loads in the head, so the minimized state shows without a flash)
+        wp_enqueue_script(
+            $this->get_const('plugin_id') . '_vp-cta',
+            $this->get_const('plugin_url') . 'includes/js/vp-cta.js',
+            array(),
+            $this->get_const('plugin_version'),
+            false
+        );
+
+        add_thickbox();
     }
     
     /**
      * Renders the builder page content with usage instructions
      */
     public function render_page() {
+        $utils = $this->get_utils();
+        
         $shortcode_ref_url = admin_url('admin.php?page=' . $this->get_const('plugin_id') . '_shortcode');
+
+        $extendlink_plugin_url = admin_url('plugin-install.php?tab=plugin-information&plugin=extend-link&TB_iframe=true&width=772&height=600');
+
+        $preloader_plugin_url = admin_url('plugin-install.php?tab=plugin-information&plugin=the-preloader&TB_iframe=true&width=772&height=600');
         ?>
-        <div class="wrap vp-builder-page">
+        <div class="wrap vp-builder-page vp-builder-cta">
             <div class="vp-builder-container">
-                <div class="vp-premium-cta">
-                    <div class="vp-premium-content">
-                        <div class="vp-premium-icon">
-                            <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <linearGradient id="vpLogoGrad" x1="0" y1="0.5" x2="1" y2="0.5">
-                                        <stop offset="0%" stop-color="#1279f8"></stop>
-                                        <stop offset="100%" stop-color="#10b5cb"></stop>
-                                    </linearGradient>
-                                    <linearGradient id="vpLogoDark" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#0a1f5c"></stop>
-                                        <stop offset="100%" stop-color="#061240"></stop>
-                                    </linearGradient>
-                                </defs>
-                                <circle cx="45" cy="45" r="38" fill="#5aaeff" opacity="0.28"></circle>
-                                <circle cx="45" cy="45" r="32" fill="url(#vpLogoGrad)"></circle>
-                                <circle cx="45" cy="45" r="24" fill="url(#vpLogoDark)"></circle>
-                                <g transform="translate(45,45) scale(0.82) translate(-47,-45)">
-                                    <path d="M 38,33 C 36,31.5 36,32.5 36,34.5 L 36,55.5 C 36,57.5 36,58.5 38,57 L 58.5,47.5 C 61,46 61,44 58.5,42.5 Z" fill="#FFFFFF"></path>
-                                    <path d="M 38,33 C 36,31.5 36,32.5 36,34.5 L 36,55.5 C 36,57.5 36,58.5 38,57 L 58.5,47.5 C 61,46 61,44 58.5,42.5 Z" fill="url(#vpLogoDark)" opacity="0.05"></path>
-                                </g>
-                            </svg>
-                        </div>
-                        <div class="vp-premium-text">
-                            <h3><?php esc_html_e('Get More Control. Get Premium.', 'video-popup'); ?></h3>
-                            <p><?php esc_html_e('Make your Video Popups stand out with many features in the Premium version.', 'video-popup'); ?><br>
-                            <span class="vp-premium-highlight"><?php esc_html_e('After upgrading to Premium, all your popups created with the free version will continue to work seamlessly without the need for edits! Upgrade with confidence.', 'video-popup'); ?></span></p>
-                            <div class="vp-premium-features">
-                                <span><?php esc_html_e('Download Instantly', 'video-popup'); ?></span>
-                                <span><?php esc_html_e('One-Time Payment', 'video-popup'); ?></span>
-                                <span><?php esc_html_e('PayPal Accepted', 'video-popup'); ?></span>
-                                <span><?php esc_html_e('14-Day Money Back Guarantee', 'video-popup'); ?></span>
-                            </div>
-                        </div>
-                        <div class="vp-premium-actions">
-                            <a href="https://videopopup.net/?utm_source=plugin&utm_medium=cta&utm_campaign=guide_builder_page#get-premium" target="_blank" class="vp-btn-primary">
-                                <?php esc_html_e('Upgrade Now', 'video-popup'); ?>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                            </a>
-                            <a href="https://wp-time.com/video-popup-plugin-for-wordpress/#live-demo" target="_blank" class="vp-btn-secondary">
-                                <?php esc_html_e('30+ Live Demos', 'video-popup'); ?>
-                            </a>
-                            <a href="https://videopopup.net/?utm_source=plugin&utm_medium=cta&utm_campaign=guide_builder_page#faq" target="_blank" class="vp-btn-secondary">
-                                <?php esc_html_e('FAQ', 'video-popup'); ?>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                <?php $utils->get_cta('guide_builder_page'); ?>
             </div>
         </div>
 
-        <div class="wrap vp-builder-page">
+        <div class="wrap vp-builder-page vp-builder-page-content">
             <div class="vp-builder-container">
                 
                 <div class="vp-builder-header">
@@ -193,7 +159,7 @@ class Video_Popup_Get_Started {
 
                 <div class="vp-builder-section">
                     <h3 id="video-popup-builder"><?php esc_html_e('1. Using the Video Popup Builder:', 'video-popup'); ?></h3>
-                    <p><?php esc_html_e('To create a video popup using the Builder in the Classic Editor, simply select the text that you want the popup to appear when clicked, then click the Video Popup Builder icon in the editor\'s toolbar. The builder interface will open, allowing you to enter the video URL and adjust other settings as you like.', 'video-popup'); ?></p>
+                    <p><?php esc_html_e('To create a video popup using the Builder in the Classic Editor, simply select the text that should open the popup when clicked, then click the Video Popup Builder icon in the editor\'s toolbar. The builder interface will open, allowing you to enter the video URL and adjust other settings as you like.', 'video-popup'); ?></p>
                     
                     <div class="vp-builder-screenshots">
                         <h4><?php esc_html_e('Screenshots:', 'video-popup'); ?></h4>
@@ -202,8 +168,8 @@ class Video_Popup_Get_Started {
                                 <img src="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/video-popup-builder-icon.png'); ?>">
                                 <span class="vp-image-caption"><?php esc_html_e('Video Popup Builder Icon', 'video-popup'); ?></span>
                             </a>
-                            <a href="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/video-popup-builder.png'); ?>" target="_blank">
-                                <img src="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/video-popup-builder.png'); ?>">
+                            <a href="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/video_popup_builder.png'); ?>" target="_blank">
+                                <img src="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/video_popup_builder.png'); ?>">
                                 <span class="vp-image-caption"><?php esc_html_e('Video Popup Builder', 'video-popup'); ?></span>
                             </a>
                             <a href="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/popup-links.png'); ?>" target="_blank">
@@ -213,6 +179,10 @@ class Video_Popup_Get_Started {
                             <a href="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/classic-block.png'); ?>" target="_blank">
                                 <img src="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/classic-block.png'); ?>">
                                 <span class="vp-image-caption"><?php esc_html_e('In Gutenberg (using Classic block only)', 'video-popup'); ?></span>
+                            </a>
+                            <a href="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/product-video-for-woocommerce.png'); ?>" target="_blank">
+                                <img src="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/product-video-for-woocommerce.png'); ?>">
+                                <span class="vp-image-caption"><?php esc_html_e('Product Video tab for WooCommerce (Premium)', 'video-popup'); ?></span>
                             </a>
                         </div>
                         <p class="vp-note"><?php esc_html_e('Click on any image to view it in full size.', 'video-popup'); ?></p>
@@ -231,8 +201,8 @@ class Video_Popup_Get_Started {
                     </div>
 
                     <div class="vp-tip-box">
-                        <h4><?php esc_html_e('Useful Plugin - From our plugins:', 'video-popup'); ?></h4>
-                        <p><?php esc_html_e('If you want to add more classes or assign an ID to a Video Popup link, use the', 'video-popup'); ?> <a href="https://wordpress.org/plugins/extend-link/" target="_blank"><strong><?php esc_html_e('Extend Link', 'video-popup'); ?></strong></a> <?php esc_html_e('plugin. It\'s free, useful, and easy to use.', 'video-popup'); ?></p>
+                        <h4><?php esc_html_e('Useful Plugin (from our plugins):', 'video-popup'); ?></h4>
+                        <p><?php esc_html_e('If you want to add more classes or assign an ID to a Video Popup link, use the', 'video-popup'); ?> <a href="<?php echo esc_url($extendlink_plugin_url); ?>" class="thickbox open-plugin-details-modal"><strong><?php esc_html_e('Extend Link', 'video-popup'); ?></strong></a> <?php esc_html_e('plugin. It\'s free, useful, and easy to use.', 'video-popup'); ?></p>
                         <div class="vp-plugin-image">
                             <a href="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/extend-link-plugin.png'); ?>" target="_blank">
                                 <img src="<?php echo esc_url($this->get_const('plugin_url') . 'includes/images/screenshots/extend-link-plugin.png'); ?>">
@@ -245,7 +215,7 @@ class Video_Popup_Get_Started {
                 <div class="vp-builder-section">
                     <h3 id="basic-shortcode"><?php esc_html_e('2. Using the Basic Shortcode:', 'video-popup'); ?></h3>
                     <div class="vp-code-block">
-                        <code>[video_popup url="https://www.youtube.com/watch?v=_-AS5DtDeqs" text="Watch My Video"]</code>
+                        <code>[video_popup url="https://www.youtube.com/watch?v=LKr45mThAJU" text="Watch My Video"]</code>
                     </div>
                     <p><?php printf(
                         // translators: %1$s is opening link tag, %2$s is closing link tag
@@ -261,13 +231,27 @@ class Video_Popup_Get_Started {
                     
                     <div class="vp-code-block">
                         <p><strong><?php esc_html_e('Autoplay:', 'video-popup'); ?></strong></p>
-                        <code>&lt;a href="https://www.youtube.com/watch?v=_-AS5DtDeqs" class="<span class="vp-highlight">vp-a</span>"&gt;Play Video&lt;/a&gt;</code>
+                        <code>&lt;a href="https://www.youtube.com/watch?v=LKr45mThAJU" class="<span class="vp-highlight">vp-a</span>"&gt;Play Video&lt;/a&gt;</code>
                     </div>
 
                     <div class="vp-code-block">
                         <p><strong><?php esc_html_e('No autoplay:', 'video-popup'); ?></strong></p>
-                        <code>&lt;a href="https://www.youtube.com/watch?v=_-AS5DtDeqs" class="<span class="vp-highlight">vp-s</span>"&gt;Play Video&lt;/a&gt;</code>
+                        <code>&lt;a href="https://www.youtube.com/watch?v=LKr45mThAJU" class="<span class="vp-highlight">vp-s</span>"&gt;Play Video&lt;/a&gt;</code>
                     </div>
+                </div>
+
+                <div class="vp-builder-section">
+                    <h3 id="documentation"><?php esc_html_e('Documentation:', 'video-popup'); ?></h3>
+                    <p><?php printf(
+                        // translators: %1$s is opening link tag, %2$s is closing link tag
+                        esc_html__('Everything you need to get the most out of Video Popup, in one place. Read the %1$sdocumentation%2$s.', 'video-popup'),
+                        '<a href="https://videopopup.net/documentation/" target="_blank"><strong>',
+                        '</strong></a>'
+                    ); ?></p>
+                </div>
+                <div class="vp-builder-section vp-builder-sugg-section">
+                    <h3><?php esc_html_e('Preloader – The #1 Preloader Plugin (from our plugins):', 'video-popup'); ?></h3>
+                    <p><?php esc_html_e('The ultimate Preloader plugin for WordPress. Smart, flexible, and made for easy control. Add a preloader to your website easily in only 3 steps. Simple, fast, and compatible with all major browsers.', 'video-popup'); ?> <strong><a href="<?php echo esc_url($preloader_plugin_url); ?>" class="thickbox open-plugin-details-modal"><?php esc_html_e('Install it now with one click', 'video-popup'); ?></a></strong></p>
                 </div>
 
             </div>

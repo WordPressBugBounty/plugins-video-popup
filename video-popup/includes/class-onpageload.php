@@ -102,17 +102,6 @@ class Video_Popup_OnPageLoad {
             return;
         }
 
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reason: This check only reads a harmless GET flag (vp_note_got_it) to update an internal option, no sensitive or user-submitted data is processed.
-        if ( isset($_GET['vp_note_got_it']) ) {
-            if ( !get_option($this->get_const('settings_key') . '_first_use') ) {
-                update_option($this->get_const('settings_key') . '_first_use', 'used');
-            }
-        }
-
-        if ( !get_option($this->get_const('settings_key') . '_admin_notify') ) {
-            update_option($this->get_const('settings_key') . '_admin_notify', 'shown');
-        }
-
         wp_enqueue_style(
             $this->get_const('plugin_id') . '_vp-tooltip' . $this->key_suffix,
             $this->get_const('plugin_url') . 'includes/css/vp-tooltip.css',
@@ -122,9 +111,25 @@ class Video_Popup_OnPageLoad {
 
         wp_enqueue_style(
             $this->get_const('plugin_id') . '_vp-admin-style' . $this->key_suffix,
-            $this->get_const('plugin_url') . 'includes/css/vp-admin-style.css',
+            $this->get_const('plugin_url') . 'includes/css/vp-admin-general-new.css',
             array(),
             $this->get_const('plugin_version')
+        );
+
+        wp_enqueue_style(
+            $this->get_const('plugin_id') . '_vp-cta' . $this->key_suffix,
+            $this->get_const('plugin_url') . 'includes/css/vp-cta.css',
+            array(),
+            $this->get_const('plugin_version')
+        );
+
+        // Premium CTA card "Minimize" button (loads in the head, so the minimized state shows without a flash)
+        wp_enqueue_script(
+            $this->get_const('plugin_id') . '_vp-cta' . $this->key_suffix,
+            $this->get_const('plugin_url') . 'includes/js/vp-cta.js',
+            array(),
+            $this->get_const('plugin_version'),
+            false
         );
 
         wp_enqueue_script(
@@ -134,6 +139,31 @@ class Video_Popup_OnPageLoad {
             $this->get_const('plugin_version'),
             true
         );
+
+        wp_enqueue_script(
+            $this->get_const('plugin_id') . '-opl-nav-jump-to',
+            $this->get_const('plugin_url') . 'includes/js/opl-nav-jump-to.js',
+            array(),
+            $this->get_const('plugin_version'),
+            true
+        );
+
+        wp_enqueue_script(
+            $this->get_const('plugin_id') . '-onpageload-settings',
+            $this->get_const('plugin_url') . 'includes/js/onpageload-settings.js',
+            array(),
+            $this->get_const('plugin_version'),
+            true
+        );
+
+        // Confirm messages shown before saving a changed Video URL or Cookie Expiry
+        wp_localize_script($this->get_const('plugin_id') . '-onpageload-settings', 'vpOplSettingsVars', array(
+            'videoUrlEmptyMsg'      => __("You are about to clear the Video URL field. This will delete any cookie that was set for the previous video. For more details, read the answer to question #5. Do you want to continue?", 'video-popup'),
+            'videoUrlChangeMsg'     => __("You are about to change the Video URL. This will delete any cookies set for the previous video. This means that anyone who watched the previous video but whose waiting period has not yet expired will see the new video, and a new waiting period will start for them. For more details, read the answer to question #5. Do you want to continue?", 'video-popup'),
+            'cookieExpiryEmptyMsg'  => __("You are about to clear the Cookie Expiry field. This will remove any wait periods between popup shows, which means the popup will appear on every visit until you set a new expiry period. For more details, read the answer to question #6. Do you want to continue?", 'video-popup'),
+            'cookieExpiryChangeMsg' => __("You are about to change the Cookie Expiry value. This will delete any existing wait period, which means that anyone whose waiting period has not yet expired will see the popup again, and a new waiting period will start for them. For more details, read the answer to question #6. Do you want to continue?", 'video-popup'),
+            'bothFieldsEmpty'       => __("Clearing both the Video URL and Cookie Expiry fields will delete any cookie set for the previous video, which means it will permanently remove any existing waiting period. For more details, read the answers to questions #5 and #6. Do you want to continue?", 'video-popup'),
+        ));
     }
 
     /**
@@ -220,9 +250,9 @@ class Video_Popup_OnPageLoad {
         // General Section
         add_settings_section(
             'general_section',
-            esc_html__('General Options', 'video-popup'),
+            esc_html__('Enable/Disable', 'video-popup'),
             function() {
-                echo '<p class="vp-settings-section-description">' . esc_html__('Enable or disable the On-Page Load and JavaScript debug mode.', 'video-popup') . '</p>';
+                echo '<p class="vp-settings-section-description">' . esc_html__('Enable or disable the Public On-Page Load and JavaScript debug mode.', 'video-popup') . '</p>';
             },
             $this->get_const('plugin_id') . $this->key_suffix . '_general_settings_section'
         );
@@ -230,9 +260,9 @@ class Video_Popup_OnPageLoad {
         // Video Section
         add_settings_section(
             'video_section',
-            esc_html__('Video Settings', 'video-popup'),
+            esc_html__('Video', 'video-popup'),
             function() {
-                echo '<p class="vp-settings-section-description">' . esc_html__('Video link, autoplay, mute, hide/show player controls, and more.', 'video-popup') . '</p>';
+                echo '<p class="vp-settings-section-description">' . esc_html__('Set the video URL, autoplay, mute, and privacy mode.', 'video-popup') . '</p>';
             },
             $this->get_const('plugin_id') . $this->key_suffix . '_video_settings_section'
         );
@@ -240,21 +270,51 @@ class Video_Popup_OnPageLoad {
         // Appearance Section
         add_settings_section(
             'appearance_section',
-            esc_html__('Appearance Settings', 'video-popup'),
+            '<span id="appearance_head_section">' . esc_html__('Appearance (Premium)', 'video-popup') . '</span>',
             function() {
-                echo '<p class="vp-settings-section-description">' . esc_html__('Customize size, overlay color, overlay opacity, minimize, and popup closing method.', 'video-popup') . '</p>';
+                echo '<p class="vp-settings-section-description">' . esc_html__('Customize the size, the overlay, and the design of the popup.', 'video-popup') . '</p>';
             },
             $this->get_const('plugin_id') . $this->key_suffix . '_appearance_settings_section'
+        );
+
+        // VP Max Player Section (Premium)
+        add_settings_section(
+            'player_section',
+            '<span id="player_head_section">' . esc_html__('VP Max Player for MP4 and WebM (Premium)', 'video-popup') . '</span>',
+            function() {
+                echo '<p class="vp-settings-section-description">' . esc_html__('Play the MP4 or WebM video of the Public On-Page Load in the VP Max Player, the custom video player made for Video Popup.', 'video-popup') . '</p>';
+            },
+            $this->get_const('plugin_id') . $this->key_suffix . '_player_settings_section'
+        );
+
+        // Behavior Section
+        add_settings_section(
+            'behavior_section',
+            esc_html__('Behavior', 'video-popup'),
+            function() {
+                echo '<p class="vp-settings-section-description">' . esc_html__('Control how the popup closes.', 'video-popup') . '</p>';
+            },
+            $this->get_const('plugin_id') . $this->key_suffix . '_behavior_settings_section'
         );
 
         // Display Section
         add_settings_section(
             'display_section',
-            esc_html__('Display Settings', 'video-popup'),
+            esc_html__('Display', 'video-popup'),
             function() {
                 echo '<p class="vp-settings-section-description">' . esc_html__('Set displaying rules to control where, when, and for whom the video popup shows.', 'video-popup') . '</p>';
             },
             $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section'
+        );
+
+        // Promo Mode Section
+        add_settings_section(
+            'admode_section',
+            '<span id="promo_mode_head_section">' . esc_html__('Promo Mode (Premium)', 'video-popup') . '</span>',
+            function() {
+                echo '<p class="vp-settings-section-description">' . esc_html__('Turn your On-Page Load video into a video ad that sends viewers to your offer, a coupon code, or WhatsApp.', 'video-popup') . '</p>';
+            },
+            $this->get_const('plugin_id') . $this->key_suffix . '_admode_settings_section'
         );
     }
 
@@ -311,42 +371,6 @@ class Video_Popup_OnPageLoad {
         );
 
         add_settings_field(
-            'disable_controls',
-            esc_html__('Hide Player Controls (Premium)', 'video-popup'),
-            array($this, 'field_disable_controls_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_video_settings_section',
-            'video_section',
-            array('label_for' => 'vp_input_disable_controls', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
-        add_settings_field(
-            'dis_yt_rel_videos',
-            esc_html__('Limit YouTube Related Videos (Premium)', 'video-popup'),
-            array($this, 'field_dis_yt_rel_videos_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_video_settings_section',
-            'video_section',
-            array('label_for' => 'vp_input_dis_yt_rel_videos', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
-        add_settings_field(
-            'yt_start_time',
-            esc_html__('Start Time (Premium)', 'video-popup'),
-            array($this, 'field_yt_start_time_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_video_settings_section',
-            'video_section',
-            array('label_for' => 'vp_input_yt_start_time', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
-        add_settings_field(
-            'yt_end_time',
-            esc_html__('End Time (Premium)', 'video-popup'),
-            array($this, 'field_yt_end_time_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_video_settings_section',
-            'video_section',
-            array('label_for' => 'vp_input_yt_end_time', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
-        add_settings_field(
             'no_cookie',
             esc_html__('Privacy Mode', 'video-popup'),
             array($this, 'field_no_cookie_callback'),
@@ -355,98 +379,43 @@ class Video_Popup_OnPageLoad {
             array('label_for' => 'vp_input_no_cookie', 'class' => 'vp-table-tr-custom-class')
         );
 
-        // Appearance Section Fields
+        // Video (Premium): one promo row that lists the Premium video options, no locked fields
         add_settings_field(
-            'width_size',
-            esc_html__('Width Size (Premium)', 'video-popup'),
-            array($this, 'field_width_size_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_appearance_settings_section',
-            'appearance_section',
-            array('label_for' => 'vp_input_width_size', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
+            'video_promo',
+            esc_html__('More Control Over the Video.', 'video-popup'),
+            array($this, 'field_video_promo_callback'),
+            $this->get_const('plugin_id') . $this->key_suffix . '_video_settings_section',
+            'video_section',
+            array('label_for' => 'vp_input_video_promo', 'class' => 'vp-table-tr-custom-class vp-table-tr-star vp-table-tr-star-pm')
+        );
+        add_settings_field(
+            'max_player',
+            esc_html__('VP Max Player. Your Brand Color on Every Video.', 'video-popup'),
+            array($this, 'field_max_player_callback'),
+            $this->get_const('plugin_id') . $this->key_suffix . '_player_settings_section',
+            'player_section',
+            array('label_for' => 'vp_input_max_player', 'class' => 'vp-table-tr-custom-class vp-table-tr-star vp-table-tr-star-pm')
         );
 
+        // Appearance (Premium): one promo row that lists the Premium appearance options, no locked fields
         add_settings_field(
-            'height_size',
-            esc_html__('Height Size (Premium)', 'video-popup'),
-            array($this, 'field_height_size_callback'),
+            'appearance_promo',
+            esc_html__('Your Popup, Your Look.', 'video-popup'),
+            array($this, 'field_appearance_promo_callback'),
             $this->get_const('plugin_id') . $this->key_suffix . '_appearance_settings_section',
             'appearance_section',
-            array('label_for' => 'vp_input_height_size', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
+            array('label_for' => 'vp_input_appearance_promo', 'class' => 'vp-table-tr-custom-class vp-table-tr-star vp-table-tr-star-pm')
         );
-
-        add_settings_field(
-            'overlay_color',
-            esc_html__('Overlay Color (Premium)', 'video-popup'),
-            array($this, 'field_overlay_color_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_appearance_settings_section',
-            'appearance_section',
-            array('label_for' => 'vp_input_overlay_color', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
-        add_settings_field(
-            'overlay_opacity',
-            esc_html__('Overlay Opacity (Premium)', 'video-popup'),
-            array($this, 'field_overlay_opacity_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_appearance_settings_section',
-            'appearance_section',
-            array('label_for' => 'vp_input_overlay_opacity', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
-        add_settings_field(
-            'minimize',
-            esc_html__('Popup Design (Premium)', 'video-popup'),
-            array($this, 'field_minimize_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_appearance_settings_section',
-            'appearance_section',
-            array('label_for' => 'vp_input_minimize', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
         add_settings_field(
             'wrap_close',
             esc_html__('Disable Outside Click Close', 'video-popup'),
             array($this, 'field_wrap_close_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_appearance_settings_section',
-            'appearance_section',
+            $this->get_const('plugin_id') . $this->key_suffix . '_behavior_settings_section',
+            'behavior_section',
             array('label_for' => 'vp_input_wrap_close', 'class' => 'vp-table-tr-custom-class')
         );
 
         // Display Section Fields
-        add_settings_field(
-            'user_target',
-            esc_html__('User Targeting', 'video-popup'),
-            array($this, 'field_user_target_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section',
-            'display_section',
-            array('label_for' => 'vp_input_user_target', 'class' => 'vp-table-tr-custom-class')
-        );
-
-        add_settings_field(
-            'device_target',
-            esc_html__('Device Targeting (Premium)', 'video-popup'),
-            array($this, 'field_device_target_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section',
-            'display_section',
-            array('label_for' => 'vp_input_device_target', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
-        add_settings_field(
-            'delay_before_show',
-            esc_html__('Delay Before Show (Premium)', 'video-popup'),
-            array($this, 'field_delay_before_show_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section',
-            'display_section',
-            array('label_for' => 'vp_input_delay_before_show', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
-        );
-
-        add_settings_field(
-            'cookie_expiry',
-            esc_html__('Cookie Expiry', 'video-popup'),
-            array($this, 'field_cookie_expiry_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section',
-            'display_section',
-            array('label_for' => 'vp_input_cookie_expiry', 'class' => 'vp-table-tr-custom-class')
-        );
-
         add_settings_field(
             'display_locations',
             esc_html__('Display Locations', 'video-popup'),
@@ -466,41 +435,40 @@ class Video_Popup_OnPageLoad {
         );
 
         add_settings_field(
-            'allowed_ids',
-            esc_html__('Always show on these IDs (Premium)', 'video-popup'),
-            array($this, 'field_allowed_ids_callback'),
+            'user_target',
+            esc_html__('User Targeting', 'video-popup'),
+            array($this, 'field_user_target_callback'),
             $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section',
             'display_section',
-            array('label_for' => 'vp_input_allowed_ids', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
+            array('label_for' => 'vp_input_user_target', 'class' => 'vp-table-tr-custom-class')
         );
 
         add_settings_field(
-            'excluded_ids',
-            esc_html__('Never show on these IDs (Premium)', 'video-popup'),
-            array($this, 'field_excluded_ids_callback'),
+            'cookie_expiry',
+            esc_html__('Cookie Expiry', 'video-popup'),
+            array($this, 'field_cookie_expiry_callback'),
             $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section',
             'display_section',
-            array('label_for' => 'vp_input_excluded_ids', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
+            array('label_for' => 'vp_input_cookie_expiry', 'class' => 'vp-table-tr-custom-class')
         );
 
+        // Display (Premium): one promo row that lists the Premium display rules, no locked fields
         add_settings_field(
-            'max_width_screen',
-            esc_html__('Hide on Specific Screen Width (Premium)', 'video-popup'),
-            array($this, 'field_max_width_screen_callback'),
+            'display_promo',
+            esc_html__('Show It to the Right People.', 'video-popup'),
+            array($this, 'field_display_promo_callback'),
             $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section',
             'display_section',
-            array('label_for' => 'vp_input_max_width_screen', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
+            array('label_for' => 'vp_input_display_promo', 'class' => 'vp-table-tr-custom-class vp-table-tr-star vp-table-tr-star-pm')
         );
-
         add_settings_field(
-            'schedule',
-            esc_html__('Display Scheduling (Premium)', 'video-popup'),
-            array($this, 'field_schedule_callback'),
-            $this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section',
-            'display_section',
-            array('label_for' => 'vp_input_max_width_screen', 'class' => 'vp-table-tr-custom-class vp-table-tr-star')
+            'admode',
+            esc_html__('Make Every Video View Count.', 'video-popup'),
+            array($this, 'field_admode_callback'),
+            $this->get_const('plugin_id') . $this->key_suffix . '_admode_settings_section',
+            'admode_section',
+            array('label_for' => 'vp_input_admode_status', 'class' => 'vp-table-tr-custom-class vp-table-tr-star vp-table-tr-star-pm')
         );
-
     }
 
     /* --- General Section Callbacks --- */
@@ -515,12 +483,20 @@ class Video_Popup_OnPageLoad {
         if ( !isset($options['enable_onpage_load']) ) {
             $options['enable_onpage_load'] = $defaults['enable_onpage_load'];
         }
+
+        $shortcode_ref_url = admin_url('admin.php?page=' . $this->get_const('plugin_id') . '_shortcode#vp-opl-shortcode');
         ?>
         <label class="vp-switch-container">
             <input class="vp-switch-input" type="checkbox" id="<?php echo esc_attr($input_id); ?>" name="<?php echo esc_attr($option_key); ?>[enable_onpage_load]" value="1" <?php checked(1, $options['enable_onpage_load']); ?>>
             <span class="vp-switch-slider"></span>
         </label>
-        <p class="vp-option-tagline"><?php esc_html_e('You can enable or disable the Public On-Page Load at any time using this option.', 'video-popup'); ?></p>
+        <p class="vp-option-tagline"><?php
+            printf(
+                // translators: %1$s is opening link tag, %2$s is closing link tag
+                esc_html__('You can enable or disable the Public On-Page Load at any time using this option. Note: The %1$sOn-Page Load Shortcode%2$s will continue to work regardless of this setting.', 'video-popup'),
+                '<a href="' . esc_url($shortcode_ref_url) . '">', '</a>'
+            );
+        ?></p>
         <?php
     }
 
@@ -540,7 +516,7 @@ class Video_Popup_OnPageLoad {
             <input class="vp-switch-input" type="checkbox" id="<?php echo esc_attr($input_id); ?>" name="<?php echo esc_attr($option_key); ?>[debug]" value="1" <?php checked(1, $options['debug']); ?>>
             <span class="vp-switch-slider"></span>
         </label>
-        <p class="vp-option-tagline"><?php esc_html_e('Enable this option to show debug logs in the browser console. Logs are visible only after opening the video popup, and you must be logged in. To view them, step by step: Open your site > Click on any video popup link in your content or the one with the issue > Press F12 > Check the Console tab.', 'video-popup'); ?><span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('We recommend using Google Chrome while debugging.', 'video-popup'); ?>">?</span></p>
+        <p class="vp-option-tagline"><?php esc_html_e('Enable this option to show debug logs in the browser console. Logs are visible only after the popup opens, and you must be logged in. To view them, step by step: Open the page where the On-Page Load popup shows > Press F12 > Check the Console tab.', 'video-popup'); ?><span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('We recommend using Google Chrome while debugging. Note: This option does not apply to the On-Page Load Shortcode [video_popup_opl]. If you want to debug the On-Page Load Shortcode, add debug="1" to it.', 'video-popup'); ?>">?</span></p>
         <?php
     }
 
@@ -613,66 +589,6 @@ class Video_Popup_OnPageLoad {
         <?php
     }
 
-    public function field_disable_controls_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can hide the player controls on YouTube, Vimeo, and supported direct video formats.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
-
-    public function field_dis_yt_rel_videos_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can limit related videos to the same channel instead of showing all YouTube videos. This option is for YouTube only.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?><span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Note: YouTube no longer allows completely hiding related videos since September 2018, but this option helps keep viewers within the same channel content.', 'video-popup'); ?>">?</span>
-        </p>
-        <?php
-    }
-
-    public function field_yt_start_time_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can start a YouTube or Vimeo video at a specific time. Supported formats: Seconds (e.g., 90), Time format (MM:SS, e.g., 01:30 or HH:MM:SS, e.g., 01:15:45), Duration format (e.g., 1m, 1m30s, 1h, 1h30s, 1h40m, or 1h15m45s). This option is for YouTube and Vimeo only.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
-
-    public function field_yt_end_time_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can stop a YouTube video at a specific time. Supported formats: Seconds (e.g., 300), Time format (MM:SS, e.g., 05:00 or HH:MM:SS, e.g., 02:30:00), Duration format (e.g., 5m, 5m20s, 2h, 2h15s, 2h30m, or 2h30m10s). This option is for YouTube only.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
-
     public function field_no_cookie_callback($args) {
         $defaults = $this->get_default_settings();
 
@@ -689,94 +605,33 @@ class Video_Popup_OnPageLoad {
             <input class="vp-switch-input" type="checkbox" id="<?php echo esc_attr($input_id); ?>" name="<?php echo esc_attr($option_key); ?>[no_cookie]" value="1" <?php checked(1, $options['no_cookie']); ?>>
             <span class="vp-switch-slider"></span>
         </label>
-        <p class="vp-option-tagline"><?php esc_html_e('Prevent YouTube and Vimeo from storing cookies in the user\'s browser. GDPR-compliant. This option is for YouTube and Vimeo only.', 'video-popup'); ?></p>
+        <p class="vp-option-tagline"><?php esc_html_e('Loads YouTube and Vimeo in their privacy-enhanced mode, which reduces the cookies stored in the visitor\'s browser. Helpful for privacy laws such as GDPR. This option is for YouTube and Vimeo only.', 'video-popup'); ?></p>
         <?php
     }
 
-
-    /* --- Appearance Section Callbacks --- */
-    public function field_width_size_callback($args) {
+    /**
+     * VP Max Player (Premium): a promo row only, no locked fields (the same design as the VP Max Player row in the General Settings)
+     */
+    public function field_max_player_callback($args) {
         ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can set a custom popup width with support for pixels (px), percentages (%%), and viewport width (vw).', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
+        <div class="vp-promo-mode-preview" id="vp_input_max_player">
+            <?php $this->get_utils()->get_promo_toggle(); ?>
+            <p class="vp-option-tagline">
+                <strong><?php esc_html_e('Play the MP4 or WebM video of this popup in the VP Max Player, the custom video player made for Video Popup, with three designs (Glass, Cinema, and Flat) and your own accent color. This popup has its own player setting, separate from the General Settings.', 'video-popup'); ?></strong>
+            </p>
 
-    public function field_height_size_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can set a custom popup height with support for pixels (px), percentages (%%), and viewport height (vh). You can also apply a 16:9 aspect ratio by entering "16:9" for height and a pixel value for width.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
-
-    public function field_overlay_color_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can set a custom overlay color using HEX format (e.g., #FFFFFF for white).', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
-
-    public function field_overlay_opacity_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can adjust overlay transparency from 0 (fully transparent) to 100 (completely opaque). You can even create a blur backdrop effect by combining low opacity (e.g., 20) with black (#000000) or white (#FFFFFF) overlay color.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
-
-    public function field_minimize_callback($args) {
-        ?>
-        <div class="vp-radio-group">
-            <label><input type="radio" value="none" checked><?php esc_html_e('Basic Design (default).', 'video-popup'); ?></label>
-            <label class="vp-label-star"><?php esc_html_e('Minimized Design on the Left Side (Premium).', 'video-popup'); ?></label>
-            <label class="vp-label-star"><?php esc_html_e('Minimized Design on the Right Side (Premium).', 'video-popup'); ?></label>
+            <div class="vp-promo-unlock-wrap">
+                <a href="https://videopopup.net/?utm_source=plugin&utm_medium=mp_unlock_link&utm_campaign=opl_settings_page#get-premium" target="_blank" class="vp-promo-unlock">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                    <?php esc_html_e('Unlock VP Max Player & All Premium Features', 'video-popup'); ?>
+                </a>
+                <a href="https://videopopup.net/try-premium/" target="_blank" class="vp-promo-demos"><?php esc_html_e('Try VP Max Player for Free!', 'video-popup'); ?></a>
+                <a href="https://wp-time.com/video-popup-plugin-for-wordpress/#vp-max-player" target="_blank" class="vp-promo-demos"><?php esc_html_e('Live Demo', 'video-popup'); ?></a>
+            </div>
         </div>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s and %3$s is opening link tag, %2$s and %4$s is closing link tag, and %5$s is <br> tag.
-                    esc_html__('With the %1$sPremium Version%2$s, you can display a video popup in a small, elegant design at the bottom of the page, on either the left or right side.%5$sYou can see a %3$slive demo%4$s of the minimized design.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>',
-                    '<a href="https://wp-time.com/on-page-load-video-popup-delay-before-show-option-live-demo/" target="_blank">',
-                    '</a>',
-                    '<br>'
-                );
-            ?>
-        </p>
         <?php
     }
+
 
     public function field_wrap_close_callback($args) {
         $defaults = $this->get_default_settings();
@@ -800,50 +655,173 @@ class Video_Popup_OnPageLoad {
 
 
     /* --- Display Section Callbacks --- */
-    public function field_delay_before_show_callback($args) {
+    /**
+     * Video (Premium): one promo row that lists the Premium video options
+     * (the same design as the Promo Mode row), instead of locked fields.
+     */
+    public function field_video_promo_callback($args) {
+        $watermark_settings_url = admin_url('admin.php?page=' . $this->get_const('plugin_id') . '#vp_input_watermark_promo');
         ?>
-        <p class="vp-option-tagline">
-            <?php
+        <div class="vp-promo-mode-preview" id="vp_input_video_promo">
+            <?php $this->get_utils()->get_promo_toggle(); ?>
+            <p class="vp-option-tagline"><strong><?php esc_html_e('With the Premium Version, you also get:', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_disable_controls"><strong><span class="vp-pm-hl"><?php esc_html_e('Hide Player Controls:', 'video-popup'); ?></span> <?php esc_html_e('hides the player controls on YouTube, Vimeo, MP4, and WebM videos.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_dis_yt_rel_videos"><strong><span class="vp-pm-hl"><?php esc_html_e('Limit YouTube Related Videos:', 'video-popup'); ?></span> <?php esc_html_e('shows related videos from the same channel only.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_yt_start_time"><strong><span class="vp-pm-hl"><?php esc_html_e('Start Time:', 'video-popup'); ?></span> <?php esc_html_e('starts the video at a specific time, on all video types (YouTube, Vimeo, MP4, and WebM).', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_yt_end_time"><strong><span class="vp-pm-hl"><?php esc_html_e('End Time:', 'video-popup'); ?></span> <?php esc_html_e('stops the video at a specific time, on all video types except Vimeo.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_no_watermark"><strong><span class="vp-pm-hl"><?php esc_html_e('Hide Watermark:', 'video-popup'); ?></span> <?php
                 printf(
-                    // translators: %1$s and %3$s is opening link tag, %2$s and %4$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can set a delay in seconds before showing the video popup. You can see a live demo %3$shere%4$s to get the idea.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
+                    // translators: %1$s is opening link tag, %2$s is closing link tag
+                    esc_html__('hides the watermark you set in the %1$sGeneral Settings%2$s for this video only. For MP4 and WebM videos only.', 'video-popup'),
+                    '<a href="' . esc_url($watermark_settings_url) . '">',
+                    '</a>'
+                );
+            ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_dis_right_click"><strong><span class="vp-pm-hl" id="vp_input_dis_right_click_label"><?php esc_html_e('Prevent Right-Click on MP4/WebM:', 'video-popup'); ?></span> <?php esc_html_e('stops visitors from right-clicking to save or download the video.', 'video-popup'); ?></strong></p>
+
+            <div class="vp-promo-unlock-wrap">
+                <a href="https://videopopup.net/?utm_source=plugin&utm_medium=vd_unlock_link&utm_campaign=opl_settings_page#get-premium" target="_blank" class="vp-promo-unlock">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                    <?php esc_html_e('Unlock All Premium Features', 'video-popup'); ?>
+                </a>
+                <a href="https://videopopup.net/try-premium/" target="_blank" class="vp-promo-demos"><?php esc_html_e('Try Premium for Free!', 'video-popup'); ?></a>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Appearance (Premium): one promo row that lists the Premium appearance options
+     * (the same design as the Promo Mode row), instead of locked fields.
+     */
+    public function field_appearance_promo_callback($args) {
+        ?>
+        <div class="vp-promo-mode-preview" id="vp_input_appearance_promo">
+            <?php $this->get_utils()->get_promo_toggle(); ?>
+            <p class="vp-option-tagline"><strong><?php esc_html_e('With the Premium Version, you can make this popup match your site:', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_width_size"><strong><span class="vp-pm-hl"><?php esc_html_e('Width Size:', 'video-popup'); ?></span> <?php esc_html_e('a custom popup width in pixels (px), percentages (%), or viewport width (vw).', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_height_size"><strong><span class="vp-pm-hl"><?php esc_html_e('Height Size:', 'video-popup'); ?></span> <?php esc_html_e('a custom popup height in pixels (px), percentages (%), or viewport height (vh), or a 16:9 aspect ratio.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_overlay_color"><strong><span class="vp-pm-hl"><?php esc_html_e('Overlay Color:', 'video-popup'); ?></span> <?php esc_html_e('any color for the background behind the popup.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_overlay_opacity"><strong><span class="vp-pm-hl"><?php esc_html_e('Overlay Opacity:', 'video-popup'); ?></span> <?php esc_html_e('from 0 (fully transparent) to 100 (fully opaque), and a blur backdrop effect with a low opacity.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_minimize"><strong><span class="vp-pm-hl"><?php esc_html_e('Popup Design:', 'video-popup'); ?></span> <?php
+                printf(
+                    // translators: %1$s and %3$s are opening live demo link tags, %2$s is the closing link tag
+                    esc_html__('the Fullscreen Design (%1$slive demo%2$s), or a small Minimized Design at the bottom of the page, on the right or left side (%3$slive demo%2$s).', 'video-popup'),
+                    '<a href="https://wp-time.com/on-page-load-video-popup-fullscreen-design-live-demo/" target="_blank">',
                     '</a>',
+                    '<a href="https://wp-time.com/on-page-load-live-demo/" target="_blank">'
+                );
+            ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_mob_design"><strong><span class="vp-pm-hl" id="vp_input_mob_design_label"><?php esc_html_e('Popup Design for Mobile:', 'video-popup'); ?></span> <?php
+                printf(
+                    // translators: %1$s is opening live demo link tag, %2$s is closing link tag
+                    esc_html__('the Banner Design, a compact banner fixed at the bottom of the screen that keeps the page visible and scrollable (%1$slive demo%2$s).', 'video-popup'),
+                    '<a href="https://wp-time.com/on-page-load-video-popup-banner-design-on-mobile-live-demo/" target="_blank">',
+                    '</a>'
+                );
+            ?></strong></p>
+
+            <div class="vp-promo-unlock-wrap">
+                <a href="https://videopopup.net/?utm_source=plugin&utm_medium=ap_unlock_link&utm_campaign=opl_settings_page#get-premium" target="_blank" class="vp-promo-unlock">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                    <?php esc_html_e('Unlock All Premium Features', 'video-popup'); ?>
+                </a>
+                <a href="https://videopopup.net/try-premium/" target="_blank" class="vp-promo-demos"><?php esc_html_e('Try Premium for Free!', 'video-popup'); ?></a>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Display (Premium): one promo row that lists the Premium display rules
+     * (the same design as the Promo Mode row), instead of locked fields.
+     */
+    public function field_display_promo_callback($args) {
+        ?>
+        <div class="vp-promo-mode-preview" id="vp_input_display_promo">
+            <?php $this->get_utils()->get_promo_toggle(); ?>
+            <p class="vp-option-tagline"><strong><?php esc_html_e('With the Premium Version, you decide who sees the popup, where, and when:', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_allowed_ids"><strong><span class="vp-pm-hl"><?php esc_html_e('Always show on these IDs:', 'video-popup'); ?></span> <?php esc_html_e('unlimited IDs of any content type, such as posts, pages, WooCommerce products, and custom post types.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_excluded_ids"><strong><span class="vp-pm-hl"><?php esc_html_e('Never show on these IDs:', 'video-popup'); ?></span> <?php esc_html_e('hides the popup on the content you choose, with unlimited IDs.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_device_target"><strong><span class="vp-pm-hl"><?php esc_html_e('Device Targeting:', 'video-popup'); ?></span> <?php esc_html_e('mobile devices only, any device except mobile, iPhone, iPad, or Android.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_max_width_screen"><strong><span class="vp-pm-hl"><?php esc_html_e('Hide on Specific Screen Width:', 'video-popup'); ?></span> <?php esc_html_e('such as "480" for small screens.', 'video-popup'); ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_delay_before_show"><strong><span class="vp-pm-hl"><?php esc_html_e('Delay Before Show:', 'video-popup'); ?></span> <?php
+                printf(
+                    // translators: %1$s is opening live demo link tag, %2$s is closing link tag
+                    esc_html__('shows the popup after the seconds you set (%1$slive demo%2$s).', 'video-popup'),
                     '<a href="https://wp-time.com/on-page-load-video-popup-delay-before-show-option-live-demo/" target="_blank">',
                     '</a>'
                 );
-            ?>
-        </p>
-        <?php
-    }
-
-    public function field_max_width_screen_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
+            ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_scroll_depth"><strong><span class="vp-pm-hl"><?php esc_html_e('Show on Scroll Depth:', 'video-popup'); ?></span> <?php
                 printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can hide the video popup on specific screen widths, such as "480" for mobile devices.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
+                    // translators: %1$s is opening live demo link tag, %2$s is closing link tag
+                    esc_html__('shows the popup when the visitor scrolls down to the part of the page you set (%1$slive demo%2$s).', 'video-popup'),
+                    '<a href="https://wp-time.com/promo-mode-live-demo-example-12/" target="_blank">',
                     '</a>'
                 );
-            ?>
-        </p>
+            ?></strong></p>
+            <p class="vp-option-tagline" id="vp_input_schedule"><strong><span class="vp-pm-hl"><?php esc_html_e('Display Scheduling:', 'video-popup'); ?></span> <?php esc_html_e('a start date, an end date, or both, to show the popup only between the dates you choose.', 'video-popup'); ?></strong></p>
+
+            <div class="vp-promo-unlock-wrap">
+                <a href="https://videopopup.net/?utm_source=plugin&utm_medium=ds_unlock_link&utm_campaign=opl_settings_page#get-premium" target="_blank" class="vp-promo-unlock">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                    <?php esc_html_e('Unlock All Premium Features', 'video-popup'); ?>
+                </a>
+                <a href="https://videopopup.net/try-premium/" target="_blank" class="vp-promo-demos"><?php esc_html_e('Try Premium for Free!', 'video-popup'); ?></a>
+            </div>
+        </div>
         <?php
     }
-
-    public function field_schedule_callback($args) {
+    public function field_admode_callback($args) {
         ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can set a start date to begin displaying the video popup on a specific date, an end date to stop it on a specific date, or both to show it only between selected dates.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
+        <div class="vp-promo-mode-preview" id="vp_input_admode_promo">
+            <?php $this->get_utils()->get_promo_toggle(); ?>
+            <p class="vp-option-tagline">
+                <strong><?php
+                    printf(
+                        /* translators: %1$s: "Promo Mode", %2$s: "optional countdown", %3$s: "CTA button", %4$s: "coupon code", %5$s: "WhatsApp" (each highlighted) */
+                        esc_html__('%1$s turns your On-Page Load video into a video ad: an %2$s before viewers can close the popup, and a %3$s that opens a link, copies a %4$s, or starts a %5$s chat, shown when you choose.', 'video-popup'),
+                        '<span class="vp-pm-hl">' . esc_html__('Promo Mode', 'video-popup') . '</span>',
+                        '<span class="vp-pm-hl">' . esc_html__('optional countdown', 'video-popup') . '</span>',
+                        '<span class="vp-pm-hl">' . esc_html__('CTA button', 'video-popup') . '</span>',
+                        '<span class="vp-pm-hl">' . esc_html__('coupon code', 'video-popup') . '</span>',
+                        '<span class="vp-pm-hl">' . esc_html__('WhatsApp', 'video-popup') . '</span>'
+                    );
+                ?></strong>
+            </p>
+            <p class="vp-option-tagline">
+                <strong><?php
+                    printf(
+                        /* translators: %1$s: "impressions", %2$s: "button clicks" (each highlighted) */
+                        esc_html__('Close the popup automatically after the countdown or when the video ends, and track %1$s and %2$s right here in your settings.', 'video-popup'),
+                        '<span class="vp-pm-hl">' . esc_html__('impressions', 'video-popup') . '</span>',
+                        '<span class="vp-pm-hl">' . esc_html__('button clicks', 'video-popup') . '</span>'
+                    );
+                ?></strong>
+            </p>
+            <p class="vp-option-tagline">
+                <strong><?php
+                    printf(
+                        /* translators: %1$s: "WooCommerce product" (highlighted), %2$s is opening link tag, %3$s is closing link tag */
+                        esc_html__('Run one promo across your site from this page, or use the %2$s[video_popup_opl] shortcode%3$s to show a different promo on any page, post, or %1$s.', 'video-popup'),
+                        '<span class="vp-pm-hl">' . esc_html__('WooCommerce product', 'video-popup') . '</span>',
+                        '<a href="' . esc_url(admin_url('admin.php?page=' . $this->get_const('plugin_id') . '_shortcode#vp-promo-mode')) . '">',
+                        '</a>'
+                    );
+                ?></strong>
+            </p>
+
+            <div class="vp-promo-unlock-wrap">
+                <a href="https://videopopup.net/?utm_source=plugin&utm_medium=pm_unlock_link&utm_campaign=opl_settings_page#get-premium" target="_blank" class="vp-promo-unlock">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                    <?php esc_html_e('Unlock Promo Mode & All Premium Features', 'video-popup'); ?>
+                </a>
+                <a href="https://videopopup.net/try-premium/" target="_blank" class="vp-promo-demos"><?php esc_html_e('Try Promo Mode for Free!', 'video-popup'); ?></a>
+                <a href="https://wp-time.com/video-popup-plugin-for-wordpress/#promo-mode-live-demos" target="_blank" class="vp-promo-demos"><?php esc_html_e('See Live Demos', 'video-popup'); ?></a>
+            </div>
+
+        </div>
         <?php
     }
 
@@ -857,36 +835,12 @@ class Video_Popup_OnPageLoad {
         ?>
         <select id="<?php echo esc_attr($input_id); ?>" 
                 name="<?php echo esc_attr($option_key); ?>[user_target]" 
-                class="regular-text" style="width: 100%;max-width: 200px;">
+                class="regular-text vp-select-200">
             <option value="all" <?php selected($current, 'all'); ?>><?php esc_html_e('Everyone', 'video-popup'); ?></option>
             <option value="users" <?php selected($current, 'users'); ?>><?php esc_html_e('Logged in users only', 'video-popup'); ?></option>
             <option value="visitors" <?php selected($current, 'visitors'); ?>><?php esc_html_e('Visitors only', 'video-popup'); ?></option>
         </select>
         <p class="vp-option-tagline"><?php esc_html_e('Choose who the video popup shows to. This lets you control whether the video popup shows for everyone, visitors only, or logged in users only.', 'video-popup'); ?></p>
-        <?php
-    }
-
-    public function field_device_target_callback($args) {
-        ?>
-        <div class="vp-radio-group">
-            <label><input type="radio" value="none" checked><?php esc_html_e('Any device (default).', 'video-popup'); ?></label>
-            <label class="vp-label-star"><?php esc_html_e('Mobile devices only (will appear on iPhone, iPad, and Android devices only. Premium).', 'video-popup'); ?></label>
-            <label class="vp-label-star"><?php esc_html_e('Any device except mobile (will not appear on iPhone, iPad, and Android devices. Premium).', 'video-popup'); ?></label>
-            <label class="vp-label-star"><?php esc_html_e('iPhone and iPad only (Premium).', 'video-popup'); ?></label>
-            <label class="vp-label-star"><?php esc_html_e('iPhone only (Premium).', 'video-popup'); ?></label>
-            <label class="vp-label-star"><?php esc_html_e('iPad only (Premium).', 'video-popup'); ?></label>
-            <label class="vp-label-star"><?php esc_html_e('Android devices only (Premium).', 'video-popup'); ?></label>
-        </div>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can choose which devices the video popup should appear on. This allows you to target specific platforms or limit the video popup to mobile users only.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?><span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('For the On-Page Load Shortcode (premium only), use the dtr="" attribute to target a device or platform. You will find a detailed explanation in: "Shortcode Reference" page > "On-Page Load Shortcode" section > "Attributes" table > dtr attribute.', 'video-popup'); ?>">?</span>
-        </p>
         <?php
     }
 
@@ -910,39 +864,20 @@ class Video_Popup_OnPageLoad {
             $get_cookie_name = sanitize_text_field($options['cookie_id']);
         }
 
-        $delete_cookie_alert = __("Public On-Page Load cookie deleted successfully on this browser!", 'video-popup');
-        $no_cookie_alert =  __("No Public On-Page Load cookie found on this browser.", 'video-popup');
         ?>
         <input type="text" id="<?php echo esc_attr($input_id); ?>" 
                name="<?php echo esc_attr($option_key); ?>[cookie_expiry]" 
                value="<?php echo esc_attr($options['cookie_expiry']); ?>" 
                class="regular-text vp-input-number">
-        <p class="vp-option-tagline"><?php esc_html_e('Set how many days to wait before showing the video popup again for each visitor/user. For example: "7" means after showing the video popup to a visitor/user, it will not show again for that visitor/user until 7 days have passed. Only whole numbers are allowed. Leave it empty to show every visit.', 'video-popup'); ?><span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('This feature is GDPR compliant as it only stores whether the video popup has been shown or not and doesn\'t collect any personal data.', 'video-popup'); ?>">?</span></p>
+        <p class="vp-option-tagline"><?php esc_html_e('Set how many days to wait before showing the video popup again for each visitor/user. For example: "7" means after showing the video popup to a visitor/user, it will not show again for that visitor/user until 7 days have passed. Only whole numbers are allowed. Leave it empty to show every visit.', 'video-popup'); ?><span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('This cookie only stores whether the video popup has been shown, and does not collect any personal data.', 'video-popup'); ?>">?</span></p>
 
         <?php if ( $get_cookie_name ) : ?>
-            <p style="margin: 7px 0 0 0; padding: 0;">
-                <button type="button" id="reset_vp_opl_cookie" class="button button-secondary"><?php esc_html_e('Delete Cookie', 'video-popup'); ?><span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('If the "Delete Cookie" button appears, it means you have already seen the popup. Instead of waiting for the cookie to expire, click the "Delete Cookie" button to delete the "Public On-Page Load" cookie from your browser. This will show the video popup again for you only and does not affect other users/visitors. Useful for testing.', 'video-popup'); ?>">?</span></button>
+            <p class="vp-delete-cookie-row">
+                <button type="button" id="reset_vp_opl_cookie" class="button button-secondary"
+                        data-cookie-name="<?php echo esc_attr($get_cookie_name); ?>"
+                        data-msg-deleted="<?php esc_attr_e('Public On-Page Load cookie deleted successfully on this browser!', 'video-popup'); ?>"
+                        data-msg-none="<?php esc_attr_e('No Public On-Page Load cookie found on this browser.', 'video-popup'); ?>"><?php esc_html_e('Delete Cookie', 'video-popup'); ?><span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('If the "Delete Cookie" button appears, it means you have already seen the popup. Instead of waiting for the cookie to expire, click the "Delete Cookie" button to delete the "Public On-Page Load" cookie from your browser. This will show the video popup again for you only and does not affect other users/visitors. Useful for testing.', 'video-popup'); ?>">?</span></button>
             </p>
-
-            <script type="text/javascript">
-                document.addEventListener('DOMContentLoaded', function() {
-                    function vpPublicOplDeleteCookie(name) {
-                        if ( document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)')) ) {
-                            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
-                            alert("<?php echo esc_js($delete_cookie_alert); ?>");
-                        }
-                        else{
-                            alert("<?php echo esc_js($no_cookie_alert); ?>");
-                        }
-                    }
-                    if ( document.getElementById('reset_vp_opl_cookie') ) {
-                        document.getElementById('reset_vp_opl_cookie').addEventListener('click', function(e) {
-                            e.preventDefault();
-                            vpPublicOplDeleteCookie("<?php echo esc_js($get_cookie_name); ?>");
-                        });
-                    }
-                });
-            </script>
         <?php endif; ?>
 
         <?php
@@ -963,7 +898,7 @@ class Video_Popup_OnPageLoad {
         <input type="text" id="<?php echo esc_attr($input_id); ?>" 
                name="<?php echo esc_attr($option_key); ?>[allowed_post_id]" 
                value="<?php echo esc_attr($options['allowed_post_id']); ?>" 
-               class="regular-text vp-input-number">
+               class="regular-text vp-input-text">
         <p class="vp-option-tagline">
                 <?php
                     printf(
@@ -979,36 +914,6 @@ class Video_Popup_OnPageLoad {
         <?php
     }
 
-    public function field_allowed_ids_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can show the video popup on multiple specific content by their IDs (e.g., 329,80,6517), regardless of the display location settings above. Unlike the free option "Always show on this ID" which supports only a single post or page ID, the Premium version supports IDs of any content type such as posts, pages, WooCommerce products, and custom post types, with unlimited IDs.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
-
-    public function field_excluded_ids_callback($args) {
-        ?>
-        <p class="vp-option-tagline">
-            <?php
-                printf(
-                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                    esc_html__('With the %1$sPremium Version%2$s, you can hide the video popup on multiple specific content by their IDs (e.g., 912,8301,54), regardless of the display location settings above. It supports IDs of any content type such as posts, pages, products, and custom post types, with unlimited IDs supported.', 'video-popup'),
-                    '<a href="https://videopopup.net/?utm_source=plugin&utm_medium=link&utm_campaign=opl_settings_page#get-premium" target="_blank">',
-                    '</a>'
-                );
-            ?>
-        </p>
-        <?php
-    }
-
     public function field_display_locations_callback($args) {
         $defaults = $this->get_default_settings();
         $option_key = $this->get_const('settings_key') . $this->key_suffix;
@@ -1018,9 +923,13 @@ class Video_Popup_OnPageLoad {
             $options['display_locations'] = array();
         }
         
-        $display_locations = $options['display_locations'];
+        // An old "Entire Site (excluding WooCommerce pages)" shows as "Entire Site" + "Exclude WooCommerce pages"
+        $display_locations = $this->get_utils()->normalize_display_locations($options['display_locations']);
+        $has_entire = in_array('entire', $display_locations, true);
+
+        $wrap_id = isset($args['label_for']) ? $args['label_for'] : '';
         ?>
-        <div class="vp-display-locations-grid">
+        <div id="<?php echo esc_attr($wrap_id); ?>" class="vp-display-locations-grid">
             <p class="vp-option-tagline">
                 <?php esc_html_e('Select where to show the video popup. You can leave all locations unchecked and use the "Always show on this ID" field.', 'video-popup'); ?>
             </p>
@@ -1036,14 +945,40 @@ class Video_Popup_OnPageLoad {
                     <?php esc_html_e('Entire Site', 'video-popup'); ?>
                 </label>
 
-                <label>
-                    <input type="checkbox" 
-                        name="<?php echo esc_attr($option_key); ?>[display_locations][]" 
-                        value="entire_ex_woo"
-                        <?php checked(in_array('entire_ex_woo', $display_locations)); ?>>
-                    <?php esc_html_e('Entire Site (excluding WooCommerce pages)', 'video-popup'); ?>
-                    <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('When this option is selected, the video popup will be displayed on the entire site, except on WooCommerce pages and products if the WooCommerce plugin is installed.', 'video-popup'); ?>">?</span>
-                </label>
+                <!-- Exclusions from "Entire Site": enabled only while "Entire Site" is checked (display-locations.js) -->
+                <div class="vp-entire-excludes">
+                    <p class="vp-option-tagline"><?php esc_html_e('Works only with "Entire Site". The video popup shows on the entire site, except the pages you check here.', 'video-popup'); ?></p>
+
+                    <label<?php echo $has_entire ? '' : ' class="vp-checkbox-disabled"'; ?>>
+                        <input type="checkbox" class="vp-entire-exclude"
+                            name="<?php echo esc_attr($option_key); ?>[display_locations][]"
+                            value="ex_woo"
+                            <?php checked(in_array('ex_woo', $display_locations, true)); ?>
+                            <?php disabled(!$has_entire); ?>>
+                        <?php esc_html_e('Exclude WooCommerce pages', 'video-popup'); ?>
+                        <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('The shop, product, cart, checkout, My Account, and product category and tag pages, if WooCommerce is installed.', 'video-popup'); ?>">?</span>
+                    </label>
+
+                    <label<?php echo $has_entire ? '' : ' class="vp-checkbox-disabled"'; ?>>
+                        <input type="checkbox" class="vp-entire-exclude"
+                            name="<?php echo esc_attr($option_key); ?>[display_locations][]"
+                            value="ex_posts"
+                            <?php checked(in_array('ex_posts', $display_locations, true)); ?>
+                            <?php disabled(!$has_entire); ?>>
+                        <?php esc_html_e('Exclude posts', 'video-popup'); ?>
+                        <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('All single posts (post type post).', 'video-popup'); ?>">?</span>
+                    </label>
+
+                    <label<?php echo $has_entire ? '' : ' class="vp-checkbox-disabled"'; ?>>
+                        <input type="checkbox" class="vp-entire-exclude"
+                            name="<?php echo esc_attr($option_key); ?>[display_locations][]"
+                            value="ex_pages"
+                            <?php checked(in_array('ex_pages', $display_locations, true)); ?>
+                            <?php disabled(!$has_entire); ?>>
+                        <?php esc_html_e('Exclude pages', 'video-popup'); ?>
+                        <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('All pages (post type page). The homepage you set in Settings > Reading is not included, it is the "Homepage" location.', 'video-popup'); ?>">?</span>
+                    </label>
+                </div>
 
                 <label>
                     <input type="checkbox" 
@@ -1092,6 +1027,7 @@ class Video_Popup_OnPageLoad {
                             '</a>'
                         );
                     ?>
+                    <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on posts (post type post).', 'video-popup'); ?>">?</span>
                 </label>
 
                 <label>
@@ -1107,6 +1043,7 @@ class Video_Popup_OnPageLoad {
                             '</a>'
                         );
                     ?>
+                    <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on pages (post type page).', 'video-popup'); ?>">?</span>
                 </label>
 
                 <label>
@@ -1118,7 +1055,7 @@ class Video_Popup_OnPageLoad {
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on media attachment pages.', 'video-popup'); ?>">?</span>
                 </label>
 
-                <label class="vp-label-star"><?php esc_html_e('Custom Post Types (Premium)', 'video-popup'); ?>
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <strong><?php esc_html_e('Custom Post Types (Premium)', 'video-popup'); ?></strong>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on public custom post types when available. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
             </div>
@@ -1169,36 +1106,36 @@ class Video_Popup_OnPageLoad {
 
             <!-- WooCommerce Pages -->
             <h4><?php esc_html_e('WooCommerce Pages', 'video-popup'); ?></h4>
-            <div class="vp-locations-group">
-                <label class="vp-label-star"><?php esc_html_e('Shop Page (Premium)', 'video-popup'); ?>
+            <div class="vp-locations-group premium-locations-group">
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <?php esc_html_e('Shop Page (Premium)', 'video-popup'); ?>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on the WooCommerce shop page. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
 
-                <label class="vp-label-star"><?php esc_html_e('Product Pages (Premium)', 'video-popup'); ?>
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <?php esc_html_e('Product Pages (Premium)', 'video-popup'); ?>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on individual product pages. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
 
-                <label class="vp-label-star"><?php esc_html_e('Cart Page (Premium)', 'video-popup'); ?>
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <?php esc_html_e('Cart Page (Premium)', 'video-popup'); ?>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on the cart page. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
 
-                <label class="vp-label-star"><?php esc_html_e('Checkout Page (Premium)', 'video-popup'); ?>
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <?php esc_html_e('Checkout Page (Premium)', 'video-popup'); ?>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on the checkout page. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
 
-                <label class="vp-label-star"><?php esc_html_e('My Account Page (Premium)', 'video-popup'); ?>
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <?php esc_html_e('My Account Page (Premium)', 'video-popup'); ?>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on the customer account page. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
 
-                <label class="vp-label-star"><?php esc_html_e('Product Categories (Premium)', 'video-popup'); ?>
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <?php esc_html_e('Product Categories (Premium)', 'video-popup'); ?>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on product category pages. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
 
-                <label class="vp-label-star"><?php esc_html_e('Product Tags (Premium)', 'video-popup'); ?>
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <?php esc_html_e('Product Tags (Premium)', 'video-popup'); ?>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on product tag pages. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
 
-                <label class="vp-label-star"><?php esc_html_e('WooCommerce other pages (Premium)', 'video-popup'); ?>
+                <label class="vp-label-star"><input type="checkbox" value="none" disabled> <?php esc_html_e('WooCommerce other pages (Premium)', 'video-popup'); ?>
                     <span class="vp-tooltip" data-vp-tooltip="<?php esc_attr_e('Shows on WooCommerce pages not listed above. Premium version only.', 'video-popup'); ?>">?</span>
                 </label>
             </div>
@@ -1312,7 +1249,7 @@ class Video_Popup_OnPageLoad {
         }
 
         // Define valid display locations
-        $valid_locations = array('entire', 'entire_ex_woo', 'home', 'front', 'posts', 'pages', 'cats', 'tags', 'attach', 'error', 'search');
+        $valid_locations = array('entire', 'entire_ex_woo', 'ex_woo', 'ex_posts', 'ex_pages', 'home', 'front', 'posts', 'pages', 'cats', 'tags', 'attach', 'error', 'search');
 
         // Initialize display_locations array
         $sanitized['display_locations'] = array();
@@ -1327,6 +1264,10 @@ class Video_Popup_OnPageLoad {
             }
         }
 
+        // An old "Entire Site (excluding WooCommerce pages)" is saved as "Entire Site" + "Exclude WooCommerce pages",
+        // and the exclusions are kept only with "Entire Site"
+        $sanitized['display_locations'] = $this->get_utils()->normalize_display_locations($sanitized['display_locations']);
+
         // If no valid locations selected, set default
         if (empty($sanitized['display_locations'])) {
             $sanitized['display_locations'] = array();
@@ -1335,7 +1276,7 @@ class Video_Popup_OnPageLoad {
         add_settings_error(
             $option_key,
             'settings_updated',
-            esc_html__('Settings saved! If changes are not showing on your site, read the answer to question #1 at the bottom of this page.', 'video-popup'),
+            esc_html__('Settings saved!', 'video-popup'),
             'updated'
         );
 
@@ -1343,126 +1284,19 @@ class Video_Popup_OnPageLoad {
     }
 
     /**
-     * Adds client-side validation for critical form fields
-     * Handles confirmation prompts when emptying or changing video URL and cookie expiry fields
-     * Prevents accidental data loss by confirming changes before submission
-     */
-    private function page_script() {
-        $videoUrlEmptyMsg = __("You are about to clear the Video URL field. This will delete any cookie that was set for the previous video. For more details, read the answer to question #5. Do you want to continue?", 'video-popup');
-
-        $videoUrlChangeMsg = __("You are about to change the Video URL. This will delete any cookies set for the previous video. This means that anyone who watched the previous video but whose waiting period has not yet expired will see the new video, and a new waiting period will start for them. For more details, read the answer to question #5. Do you want to continue?", 'video-popup');
-
-        $cookieExpiryEmptyMsg = __("You are about to clear the Cookie Expiry field. This will remove any wait periods between popup shows, which means the popup will appear on every visit until you set a new expiry period. For more details, read the answer to question #6. Do you want to continue?", 'video-popup');
-
-        $cookieExpiryChangeMsg = __("You are about to change the Cookie Expiry value. This will delete any existing wait period, which means that anyone whose waiting period has not yet expired will see the popup again, and a new waiting period will start for them. For more details, read the answer to question #6. Do you want to continue?", 'video-popup');
-
-        $bothFieldsEmpty = __("Clearing both the Video URL and Cookie Expiry fields will delete any cookie set for the previous video, which means it will permanently remove any existing waiting period. For more details, read the answers to questions #5 and #6. Do you want to continue?", 'video-popup');
-        ?>
-            <script type="text/javascript">
-                document.addEventListener('DOMContentLoaded', function() {
-
-                    function vpOplConfirmUrlAndCookie() {
-                        const form = document.querySelector('.vp-settings-form form');
-                        if ( !form ) {
-                            return;
-                        }
-
-                        const cookieExpiryField = document.getElementById('vp_input_cookie_expiry');
-                        if ( !cookieExpiryField ) {
-                            return;
-                        }
-                        const cookieExpiryCurrentValue = cookieExpiryField.value ? cookieExpiryField.value.trim() : '';
-                        const cookieExpiryEmptyMsg = '<?php echo esc_js($cookieExpiryEmptyMsg); ?>';
-                        const cookieExpiryChangeMsg = '<?php echo esc_js($cookieExpiryChangeMsg); ?>';
-
-                        const videoUrlField = document.getElementById('vp_input_video_url');
-                        if ( !videoUrlField ) {
-                            return;
-                        }
-                        const videoUrlCurrentValue = videoUrlField.value ? videoUrlField.value.trim() : '';
-                        const videoUrlEmptyMsg = '<?php echo esc_js($videoUrlEmptyMsg); ?>';
-                        const videoUrlChangeMsg = '<?php echo esc_js($videoUrlChangeMsg); ?>';
-
-                        const bothFieldsEmpty = '<?php echo esc_js($bothFieldsEmpty); ?>';
-                        
-                        if (form) {
-                            form.addEventListener('submit', function(e) {
-
-                                let getVideoUrlValue = videoUrlField.value ? videoUrlField.value.trim() : '';
-                                let getCookieExpiryFieldValue = cookieExpiryField.value ? cookieExpiryField.value.trim() : '';
-
-                                let makeConfirm = false;
-                                if ( cookieExpiryCurrentValue && videoUrlCurrentValue && (!getVideoUrlValue || getVideoUrlValue !== videoUrlCurrentValue)
-                                || cookieExpiryCurrentValue && videoUrlCurrentValue && (!getCookieExpiryFieldValue || getCookieExpiryFieldValue !== cookieExpiryCurrentValue) ) {
-                                    makeConfirm = true;
-                                }
-
-                                if ( makeConfirm ) {
-
-                                    if ( !getVideoUrlValue && !getCookieExpiryFieldValue ) {
-                                        if ( !confirm(bothFieldsEmpty) ) {
-                                            e.preventDefault();
-                                            if ( !getVideoUrlValue ) {
-                                                videoUrlField.value = videoUrlCurrentValue;
-                                            }
-                                            if ( !getCookieExpiryFieldValue ) {
-                                                cookieExpiryField.value = cookieExpiryCurrentValue
-                                            }
-                                            return;
-                                        }
-                                    }
-
-                                    else if ( !getVideoUrlValue || getVideoUrlValue !== videoUrlCurrentValue ) {
-                                        let videoUrlMsg = !getVideoUrlValue ? videoUrlEmptyMsg : videoUrlChangeMsg;
-                                        if ( !confirm(videoUrlMsg) ) {
-                                            e.preventDefault();
-                                            videoUrlField.value = videoUrlCurrentValue;
-                                            return;
-                                        }
-                                    }
-
-                                    else if ( !getCookieExpiryFieldValue || getCookieExpiryFieldValue !== cookieExpiryCurrentValue ) {
-                                        let cookieExpiryMsg = !getCookieExpiryFieldValue ? cookieExpiryEmptyMsg : cookieExpiryChangeMsg;
-                                        if ( !confirm(cookieExpiryMsg) ) {
-                                            e.preventDefault();
-                                            cookieExpiryField.value = cookieExpiryCurrentValue ? cookieExpiryCurrentValue : '';
-                                            return;
-                                        }
-                                    }
-                                }
-
-                            });
-                        }
-                    }
-
-                    vpOplConfirmUrlAndCookie();
-                });
-            </script>
-        <?php
-    }
-
-    /**
      * Renders the settings page
      * Displays complete form with all sections and fields
      */
     public function render_page() {
-        if ( !get_option($this->get_const('settings_key') . '_first_use') ) {
-            $got_it_link = admin_url('admin.php?page=' . $this->get_const('plugin_id') . $this->key_suffix . '&vp_note_got_it=true');
-            $note_message = sprintf(
-                    /* translators: %1$s is the URL, %2$s is the button text */
-                    __('Note after updating to v2:<br><br>If you are using a caching plugin, please clear your cache once to ensure the new Video Popup modal and style load correctly.<br>All your popups created with any version in your content will continue to work seamlessly without the need for any edits! But, if you previously used the old On-Page Load feature, it has been completely re-developed and renamed to "Public On-Page Load", so you will need to enable it and set it up if you wish to use it.<div class="vp-got-it-note"><a href="%1$s" class="button secondary-button">%2$s</a></div>', 'video-popup'),
-                    $got_it_link,
-                    'Got it'
-                );
-            add_settings_error(
-                $this->get_const('settings_key') . $this->key_suffix,
-                'settings_error',
-                $note_message,
-                'info'
-            );
-        }
+        $shortcode_ref_url = admin_url('admin.php?page=' . $this->get_const('plugin_id') . '_shortcode');
+
+        $utils = $this->get_utils();
         ?>
-            <div class="wrap vp-settings-form vp-opl-settings-form">
+            <div class="wrap vp-settings-form vp-general-settings-form vp-opl-settings-form">
+                <?php $utils->get_cta('opl_settings_page'); ?>
+            </div>
+
+            <div class="wrap vp-settings-form vp-general-settings-form vp-opl-settings-form">
 
                 <div class="vp-settings-header">
                     <h1><?php esc_html_e('Public On-Page Load Settings', 'video-popup'); ?></h1>
@@ -1473,13 +1307,37 @@ class Video_Popup_OnPageLoad {
                         <?php
                             printf(
                                 // translators: %1$s is opening link tag, %2$s is closing link tag
-                                esc_html__('Set up a video to automatically show as a popup on specific locations. See a %1$slive demo%2$s.', 'video-popup'),
-                                '<a href="https://wp-time.com/public-on-page-load-video-popup-live-demo/" target="_blank">',
+                                esc_html__('Set up a video to automatically show as a popup on specific locations. See %1$sLive Demos%2$s.', 'video-popup'),
+                                '<a href="https://wp-time.com/video-popup-plugin-for-wordpress/#all-live-demos" target="_blank">',
+                                '</a>'
+                            );
+                        ?>
+                    </p>
+
+                    <p class="vp-settings-note">
+                        <?php
+                            printf(
+                                // translators: %1$s is opening link tag, %2$s is closing link tag
+                                esc_html__('Note: These settings do not apply to the %1$sOn-Page Load Shortcode%2$s, which has its own attributes to configure it.', 'video-popup'),
+                                '<a href="' . esc_url($shortcode_ref_url) . '#vp-opl-shortcode">',
                                 '</a>'
                             );
                         ?>
                     </p>
                 </div>
+
+                <nav class="vp-toc" id="vp-toc" aria-label="<?php echo esc_attr__('Jump to', 'video-popup'); ?>">
+                    <p class="vp-toc-title"><?php esc_html_e('Jump to', 'video-popup'); ?></p>
+                    <ul class="vp-toc-list">
+                        <li><a href="#vp-general-options"><?php esc_html_e('Enable/Disable', 'video-popup'); ?></a></li>
+                        <li><a href="#vp-sec-video"><?php esc_html_e('Video', 'video-popup'); ?></a></li>
+                        <li><a href="#vp-sec-appearance"><?php esc_html_e('Appearance (Premium)', 'video-popup'); ?></a></li>
+                        <li><a href="#vp-sec-player"><?php esc_html_e('VP Max Player (Premium)', 'video-popup'); ?></a></li>
+                        <li><a href="#vp-sec-behavior"><?php esc_html_e('Behavior', 'video-popup'); ?></a></li>
+                        <li><a href="#vp-sec-display"><?php esc_html_e('Display', 'video-popup'); ?></a></li>
+                        <li><a href="#vp-sec-promo"><?php esc_html_e('Promo Mode (Premium)', 'video-popup'); ?></a></li>
+                    </ul>
+                </nav>
 
                 <form method="post" action="options.php">
                     <?php settings_fields($this->get_const('settings_group') . $this->key_suffix); ?>
@@ -1490,127 +1348,45 @@ class Video_Popup_OnPageLoad {
                         <?php do_settings_sections($this->get_const('plugin_id') . $this->key_suffix . '_general_settings_section'); ?>
                     </div>
 
-                    <div class="vp-settings-section">
+                    <div class="vp-settings-section" id="vp-sec-video">
                         <?php do_settings_sections($this->get_const('plugin_id') . $this->key_suffix . '_video_settings_section'); ?>
                     </div>
 
-                    <div class="vp-settings-section">
+                    <div class="vp-settings-section" id="vp-sec-appearance">
                         <?php do_settings_sections($this->get_const('plugin_id') . $this->key_suffix . '_appearance_settings_section'); ?>
                     </div>
 
-                    <div class="vp-settings-section">
+                    <div class="vp-settings-section" id="vp-sec-player">
+                        <?php do_settings_sections($this->get_const('plugin_id') . $this->key_suffix . '_player_settings_section'); ?>
+                    </div>
+
+                    <div class="vp-settings-section" id="vp-sec-behavior">
+                        <?php do_settings_sections($this->get_const('plugin_id') . $this->key_suffix . '_behavior_settings_section'); ?>
+                    </div>
+
+                    <div class="vp-settings-section" id="vp-sec-display">
                         <?php do_settings_sections($this->get_const('plugin_id') . $this->key_suffix . '_display_settings_section'); ?>
+                    </div>
+
+                    <div class="vp-settings-section" id="vp-sec-promo">
+                        <?php do_settings_sections($this->get_const('plugin_id') . $this->key_suffix . '_admode_settings_section'); ?>
                     </div>
 
                     <div id="vp-submit" class="vp-form-btns">
                         <div><input type="submit" name="submit" id="submit" class="button button-primary" value="<?php echo esc_attr__('Save Changes', 'video-popup'); ?>"></div>
-                    </div>
-
-                    <div class="vp-premium-cta">
-                        <div class="vp-premium-content">
-                            <div class="vp-premium-icon">
-                                <svg viewBox="0 0 90 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <defs>
-                                        <linearGradient id="vpLogoGrad" x1="0" y1="0.5" x2="1" y2="0.5">
-                                            <stop offset="0%" stop-color="#1279f8"></stop>
-                                            <stop offset="100%" stop-color="#10b5cb"></stop>
-                                        </linearGradient>
-                                        <linearGradient id="vpLogoDark" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#0a1f5c"></stop>
-                                            <stop offset="100%" stop-color="#061240"></stop>
-                                        </linearGradient>
-                                    </defs>
-                                    <circle cx="45" cy="45" r="38" fill="#5aaeff" opacity="0.28"></circle>
-                                    <circle cx="45" cy="45" r="32" fill="url(#vpLogoGrad)"></circle>
-                                    <circle cx="45" cy="45" r="24" fill="url(#vpLogoDark)"></circle>
-                                    <g transform="translate(45,45) scale(0.82) translate(-47,-45)">
-                                        <path d="M 38,33 C 36,31.5 36,32.5 36,34.5 L 36,55.5 C 36,57.5 36,58.5 38,57 L 58.5,47.5 C 61,46 61,44 58.5,42.5 Z" fill="#FFFFFF"></path>
-                                        <path d="M 38,33 C 36,31.5 36,32.5 36,34.5 L 36,55.5 C 36,57.5 36,58.5 38,57 L 58.5,47.5 C 61,46 61,44 58.5,42.5 Z" fill="url(#vpLogoDark)" opacity="0.05"></path>
-                                    </g>
-                                </svg>
-                            </div>
-                            <div class="vp-premium-text">
-                                <h3><?php esc_html_e('Get More Control. Get Premium.', 'video-popup'); ?></h3>
-                                <p><?php esc_html_e('Make your Video Popups stand out with many features in the Premium version.', 'video-popup'); ?><br>
-                                <span class="vp-premium-highlight"><?php esc_html_e('After upgrading to Premium, all your popups created with the free version will continue to work seamlessly without the need for edits! Upgrade with confidence.', 'video-popup'); ?></span></p>
-                                <div class="vp-premium-features">
-                                    <span><?php esc_html_e('Download Instantly', 'video-popup'); ?></span>
-                                    <span><?php esc_html_e('One-Time Payment', 'video-popup'); ?></span>
-                                    <span><?php esc_html_e('PayPal Accepted', 'video-popup'); ?></span>
-                                    <span><?php esc_html_e('14-Day Money Back Guarantee', 'video-popup'); ?></span>
-                                </div>
-                            </div>
-                            <div class="vp-premium-actions">
-                                <a href="https://videopopup.net/?utm_source=plugin&utm_medium=cta&utm_campaign=opl_settings_page#get-premium" target="_blank" class="vp-btn-primary">
-                                    <?php esc_html_e('Upgrade Now', 'video-popup'); ?>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                                </a>
-                                <a href="https://wp-time.com/video-popup-plugin-for-wordpress/#live-demo" target="_blank" class="vp-btn-secondary">
-                                    <?php esc_html_e('30+ Live Demos', 'video-popup'); ?>
-                                </a>
-                                <a href="https://videopopup.net/?utm_source=plugin&utm_medium=cta&utm_campaign=opl_settings_page#faq" target="_blank" class="vp-btn-secondary">
-                                    <?php esc_html_e('FAQ', 'video-popup'); ?>
-                                </a>
-                            </div>
+                        <div class="vp-premium-btn">
+                            <a href="https://videopopup.net/?utm_source=plugin&utm_medium=button&utm_campaign=opl_settings_page#get-premium" target="_blank" class="vp-get-premium vp-button-tooltip">
+                                <?php esc_html_e('Get Premium Version', 'video-popup'); ?>
+                                <span class="vp-button-tooltip-text"><?php esc_html_e('Unlock every premium feature while all your existing popups keep working seamlessly. No reconfiguration. One-Time Payment. 14-Day Money Back Guarantee.', 'video-popup'); ?></span>
+                            </a>
                         </div>
                     </div>
 
-                    <div class="vp-settings-section vp-faq-section">
-                        <h2><?php esc_html_e('FAQ', 'video-popup'); ?></h2>
-
-                        <h3><?php esc_html_e('Question #1: I\'m using a caching plugin, do I need to clear the cache every time I save changes?!', 'video-popup'); ?></h3>
-
-                        <p>
-                            <?php
-                                printf(
-                                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                                    esc_html__('No! All options on this page are dynamic, except for the "%1$sEnable Public On-Page Load%2$s" option above. Clear cache after enabling or disabling the Public On-Page Load.', 'video-popup'),
-                                    '<a href="#vp-general-options">',
-                                    '</a>'
-                                );
-                            ?>
-                        </p>
-
-                        <h3><?php esc_html_e('Question #2: What\'s the difference between the Public On-Page Load and the On-Page Load Shortcode?', 'video-popup'); ?></h3>
-                        <p>
-                            <?php
-                                printf(
-                                    // translators: %1$s is opening link tag, %2$s is closing link tag
-                                    esc_html__('With the Public On-Page Load, you can set up a video to automatically show as a popup on multiple locations at once, like all posts or all pages. With the %1$sOn-Page Load Shortcode%2$s (in the premium version), you can show a different popup with a different video on a specific page or post. It works independently from the Public On-Page Load, giving you more flexibility to show multiple popups with different videos!', 'video-popup'),
-                                    '<a href="https://wp-time.com/video-popup-plugin-for-wordpress/#on-page-load-shortcode" target="_blank">',
-                                    '</a>'
-                                );
-                            ?>
-                        </p>
-
-                        <h3><?php esc_html_e('Question #3: Why does the On-Page Load popup only show after page has finished loading, and not while loading?', 'video-popup'); ?></h3>
-                        <p><?php esc_html_e('To ensure the Video Popup Modal is ready, as showing it while page is loading could sometimes cause errors.', 'video-popup'); ?></p>
-
-                        <h3><?php esc_html_e('Question #4: I added a video URL and set Cookie Expiry to 5 days. Many people have already watched the video. Now I want to change the video URL. Will those who watched the previous video see the new one immediately or do they have to wait until the 5-day period expires?', 'video-popup'); ?></h3>
-
-                        <p><?php esc_html_e('Once the video URL is changed, the cookie for the previous video will be deleted, and a new waiting period will start even if you keep the same wait value (5 days). This means that those who watched the previous video will immediately see the new video, and a new 5-day waiting period will begin for them. Also, even if you clear the Video URL, the cookie for that video will be deleted.', 'video-popup'); ?></p>
-
-                        <h3><?php esc_html_e('Question #5: I added a video URL with Cookie Expiry set to 7 days, but later I decided to change the value to 2 days. Will this change take effect immediately?', 'video-popup'); ?></h3>
-
-                        <p><?php esc_html_e('The change will take effect immediately (whether the new value is higher or lower than the current value). This means that even those who watched the video when the expiry was 7 days will see it again, and a new 2-day waiting period will start for them. Also, clearing the value will delete any waiting period, and the popup will appear on every visit regardless of any active waiting period.', 'video-popup'); ?></p>
-
-                        <p>
-                        <?php
-                            printf(
-                                // translators: %1$s is opening link tag, %2$s is closing link tag
-                                esc_html__('Finally, we have provided these questions based on what you might encounter while using our plugin. If you have any questions, please feel free to visit the %1$splugin reference page%2$s and contact us.', 'video-popup'),
-                                '<a href="https://wp-time.com/video-popup-plugin-for-wordpress/#contact" target="_blank">',
-                                '</a>'
-                            );
-                        ?>
-                        </p>
-
-                    </div>
 
                 </form>
+
             </div>
         <?php
-        $this->page_script();
     }
 
 }

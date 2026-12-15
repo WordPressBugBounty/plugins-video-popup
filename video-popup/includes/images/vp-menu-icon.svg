@@ -1,6 +1,1 @@
-<svg width="256" height="256" xmlns="http://www.w3.org/2000/svg" fill="none">
-  <path d="M 35.2 0 L 220.8 0 Q 240 0 240 19.2 L 240 140.8 Q 240 160 220.8 160 L 35.2 160 Q 16 160 16 140.8 L 16 19.2 Q 16 0 35.2 0 Z M 102.4 38.4 L 166.4 76.8 L 102.4 115.2 Z" fill="#A7AAAD" fill-rule="evenodd"/>
-  <line x1="32" y1="240" x2="224" y2="240" stroke="#cacaca" stroke-width="12.8" stroke-linecap="round"/>
-  <line x1="32" y1="240" x2="115.2" y2="240" stroke="#A7AAAD" stroke-width="12.8" stroke-linecap="round"/>
-  <circle cx="115.2" cy="240" r="16" fill="#A7AAAD" stroke="none"/>
-</svg>
+<svg width="256" height="256" viewBox="7.5 6 36 36" xmlns="http://www.w3.org/2000/svg" fill="none"><defs><clipPath id="vp-menu-icon-clip"><path d="M12 11 L12 37 Q12 41 15.45 38.98 L37.55 26.02 Q41 24 37.55 21.98 L15.45 9.02 Q12 7 12 11 Z"/></clipPath></defs><g clip-path="url(#vp-menu-icon-clip)"><rect x="0" y="0" width="48" height="22.6" fill="#A7AAAD"/><rect x="0" y="25.4" width="48" height="22.6" fill="#A7AAAD"/><rect x="31" y="22" width="17" height="4" fill="#A7AAAD"/></g></svg>

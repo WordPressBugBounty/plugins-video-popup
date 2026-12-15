@@ -1,0 +1,286 @@
+/* Video Popup: global admin promo box (Promo Mode + Premium Version) */
+.vp-promo-box {
+    --vp-pb-offset: 160px;
+    --vp-pb-top: 120px;
+    --vp-pb-arrow: 26px;
+    --vp-pb-blue: #0A72EE;
+    --vp-pb-blue-light: #8BC1FF;
+    --vp-pb-deep: #06306B;
+    --vp-pb-ink: #fff;
+    --vp-pb-muted: #9BA6BC;
+    --vp-pb-bg: #0B1424;
+    --vp-pb-border: rgba(255, 255, 255, 0.1);
+    position: fixed;
+    top: var(--vp-pb-top);
+    inset-inline-start: calc(var(--vp-pb-offset) + 12px);
+    /* Lower than #adminmenuwrap (9990) so the menu flyout opens above the box */
+    z-index: 9980;
+    box-sizing: border-box;
+    width: 320px;
+    padding: 20px 16px 16px;
+    background:
+        radial-gradient(260px 160px at 100% 0, rgba(10, 114, 238, 0.32), transparent 70%),
+        linear-gradient(160deg, var(--vp-pb-bg), #05080F);
+    color: var(--vp-pb-muted);
+    border: 1px solid var(--vp-pb-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+    visibility: hidden;
+}
+
+.vp-promo-box.is-ready-vpbpm {
+    visibility: visible;
+    animation: vp-bpm-pb-in 0.3s ease-out both;
+}
+
+/* Fallback when the plugin menu item cannot be found: float at the bottom, no arrow */
+.vp-promo-box.is-floating-vpbpm {
+    top: auto;
+    bottom: 18px;
+}
+
+.vp-promo-box *,
+.vp-promo-box *::before,
+.vp-promo-box *::after {
+    box-sizing: border-box;
+}
+
+/* Brand gradient bar. Inset from the rounded corners: the box can't use
+   overflow:hidden (it would clip the arrow), so a full-width bar would stick out */
+.vp-promo-box::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(90deg, var(--vp-pb-blue), var(--vp-pb-blue-light));
+}
+
+/* Arrow pointing at the plugin menu item (LTR: points left) */
+.vp-promo-box::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--vp-pb-arrow) - 6px);
+    left: -7px;
+    width: 12px;
+    height: 12px;
+    background: var(--vp-pb-bg);
+    border-left: 1px solid var(--vp-pb-border);
+    border-bottom: 1px solid var(--vp-pb-border);
+    transform: rotate(45deg);
+}
+
+/* RTL: the menu is on the right, so the arrow points right */
+.rtl .vp-promo-box::before {
+    left: auto;
+    right: -7px;
+    border-left: 0;
+    border-bottom: 1px solid var(--vp-pb-border);
+    border-right: 1px solid var(--vp-pb-border);
+    transform: rotate(-45deg);
+}
+
+.vp-promo-box.is-floating-vpbpm::before {
+    display: none;
+}
+
+.vp-promo-box__close {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 8px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    color: var(--vp-pb-muted);
+    cursor: pointer;
+}
+
+.vp-promo-box__close:hover,
+.vp-promo-box__close:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--vp-pb-ink);
+}
+
+.vp-promo-box__close:focus-visible,
+.vp-promo-box__btn:focus-visible {
+    outline: 2px solid var(--vp-pb-blue-light);
+    outline-offset: 2px;
+}
+
+.vp-promo-box__close svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Small "New in Premium" label above the title */
+.vp-promo-box__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    color: var(--vp-pb-blue-light);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.vp-promo-box__eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--vp-pb-blue);
+    box-shadow: 0 0 0 3px rgba(10, 114, 238, 0.25);
+}
+
+.vp-promo-box__title {
+    margin: 0 24px 8px 0;
+    padding: 0;
+    color: var(--vp-pb-ink);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.rtl .vp-promo-box__title {
+    margin: 0 0 8px 24px;
+}
+
+.vp-promo-box__text {
+    margin: 0 0 14px;
+    color: var(--vp-pb-muted);
+}
+
+.vp-promo-box__text .vp-promo-box__hl {
+    color: var(--vp-pb-blue-light);
+    font-weight: 700;
+}
+
+.vp-promo-box__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 14px;
+    background: var(--vp-pb-blue);
+    color: #fff;
+    border: 1px solid transparent;
+    border-radius: 999px !important;
+    box-shadow: 0 0 26px -6px var(--vp-pb-blue);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-decoration: none;
+    transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.vp-promo-box__btn:hover,
+.vp-promo-box__btn:focus {
+    background: #2487FF;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.vp-promo-box__btn svg {
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+}
+
+.vp-promo-box.is-closing-vpbpm {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.vp-promo-box__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vp-promo-box__btn--alt {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 9px 14px;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+.vp-promo-box__btn--alt:hover,
+.vp-promo-box__btn--alt:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: #fff;
+    box-shadow: none;
+}
+
+/* Live Demos: same look as the "Watch Promo Video" button on videopopup.net */
+.vp-promo-box__btn--video {
+    background: linear-gradient(135deg, #FF4D6D, #FF8A3D);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 0 26px -8px rgba(255, 90, 90, 0.75);
+}
+
+.vp-promo-box__btn--video:hover,
+.vp-promo-box__btn--video:focus {
+    background: linear-gradient(135deg, #FF6683, #FFA05C);
+    color: #fff;
+}
+
+/* "Try Premium for Free!": a solid green (no gradient), a little darker on hover */
+.vp-promo-box__btn--green {
+    background: #16A34A;
+    color: #fff;
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.vp-promo-box__btn--green:hover,
+.vp-promo-box__btn--green:focus {
+    background: #15803D;
+    color: #fff;
+}
+
+.vp-promo-box__btn--video svg {
+    flex-basis: 18px;
+    width: 18px;
+    height: 18px;
+}
+@keyframes vp-bpm-pb-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* The WordPress sidebar is hidden on small screens */
+@media (max-width: 782px) {
+    .vp-promo-box {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vp-promo-box.is-ready-vpbpm {
+        animation: none;
+    }
+    .vp-promo-box__btn,
+    .vp-promo-box.is-closing-vpbpm {
+        transition: none;
+    }
+}

@@ -276,12 +276,14 @@ class Video_Popup_Output {
         $location = strtolower($location);
 
         $allowed_locations = isset($options['display_locations']) && !empty($options['display_locations']) ? $options['display_locations'] : array();
-        $is_entire = in_array('entire', $allowed_locations) ? true : false;
-        $is_entire_ex_woo = in_array('entire_ex_woo', $allowed_locations) ? true : false;
+        // An old "Entire Site (excluding WooCommerce pages)" reads as "Entire Site" + "Exclude WooCommerce pages"
+        $allowed_locations = $utils->normalize_display_locations($allowed_locations);
+        $is_entire = in_array('entire', $allowed_locations, true);
 
         $display = $this->should_display_video($id, $location);
 
-        if ( $is_entire || $is_entire_ex_woo ) {
+        // Pages with no known type (archives, etc.) are never excluded, so "Entire Site" shows on them
+        if ( $is_entire ) {
             if ( $id == 'none' || $location == 'none' || $location == 'other' ) {
                 $display = true;
             }
@@ -456,17 +458,15 @@ class Video_Popup_Output {
         
         $options = $this->get_video_popup_options(true);
         $locations = $options && isset($options['display_locations']) && !empty($options['display_locations']) ? $options['display_locations'] : array();
-        
-        $is_entire = in_array('entire', $locations) ? true : false;
-        if ($is_entire) {
-            return true;
+        $utils = Video_Popup_Utils::get_instance();
+        $locations = $utils->normalize_display_locations($locations);
+
+        // "Entire Site": shows everywhere, except the types checked under it (WooCommerce pages, posts, pages).
+        // The other location checkboxes can't be saved with "Entire Site" (display-locations.js), so this decides alone.
+        if ( in_array('entire', $locations, true) ) {
+            return !$utils->is_excluded_from_entire_site($location, $locations);
         }
-        
-        $is_entire_ex_woo = in_array('entire_ex_woo', $locations) ? true : false;
-        if ( $is_entire_ex_woo && $location && $location != 'woocommerce_page' ) {
-            return true;
-        }
-        
+
         if ( $this->is_allowed_location($location) ) {
             return true;
         }

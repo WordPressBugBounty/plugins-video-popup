@@ -88,10 +88,12 @@ class Video_Popup_Core {
         if ( $file == $plugin_file ) {
             $plugin_reference_url = $this->plugin_consts('plugin_ref_url');
 
+            $preloader_url = admin_url('plugin-install.php?tab=plugin-information&plugin=the-preloader&TB_iframe=true&width=772&height=600');
+
             $custom_links = array(
-                '<a style="font-weight:bold;" href="https://wp-time.com/video-popup-plugin-for-wordpress/" target="_blank">' . esc_html__('Plugin Reference', 'video-popup') . '</a>',
-                '<a style="font-weight:bold;color:#4f9915;" href="https://videopopup.net/?utm_source=plugin&utm_medium=rm_link&utm_campaign=plugins_page#get-premium" target="_blank">' . esc_html__('Get Premium Version', 'video-popup') . '</a>',
-                '<a style="font-weight:bold;color:#ce7825;" href="https://wordpress.org/plugins/the-preloader/" target="_blank">' . esc_html__('Preloader Plugin', 'video-popup') . '</a>'
+                '<a class="vp-row-link" href="https://videopopup.net/documentation/" target="_blank">' . esc_html__('Plugin Reference', 'video-popup') . '</a>',
+                '<a class="vp-row-link vp-row-link-premium" href="https://videopopup.net/?utm_source=plugin&utm_medium=rm_link&utm_campaign=plugins_page#get-premium" target="_blank">' . esc_html__('Get Premium Version', 'video-popup') . '</a>',
+                '<a href="'.esc_url($preloader_url).'" class="thickbox open-plugin-details-modal vp-row-link vp-row-link-preloader">' . esc_html__('Preloader Plugin', 'video-popup') . '</a>'
             );
             
             $links = array_merge($links, $custom_links);

@@ -3,7 +3,7 @@
  * Adds custom button and dialog to WordPress classic editor for inserting video popups.
  * 
  * @author   Alobaidi
- * @since    2.0.0
+ * @since    2.0.2
  */
 
 (function() {
@@ -22,6 +22,20 @@
     }
 
     /**
+     * Escapes a value for safe use inside a double-quoted HTML attribute
+     *
+     * @param {*} value Attribute value
+     * @return {string} Escaped value
+     */
+    function vpTinyMceEscAttr(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    /**
      * Registers the Video Popup plugin with TinyMCE
      * Adds custom button with popup dialog for video configuration
      * 
@@ -29,6 +43,21 @@
      * @param {string} url Plugin base URL
      */
     tinymce.PluginManager.add('video_popup_tinymce_plugin', function( editor, url ) {
+
+        function vpTinyMceColorPickAction() {
+            var pickerCallback = editor.settings.color_picker_callback;
+
+            if ( !pickerCallback ) {
+                return undefined;
+            }
+
+            return function () {
+                var self = this;
+                pickerCallback.call(editor, function (value) {
+                    self.value(value).fire('change');
+                }, self.value());
+            };
+        }
 
         function addStarLabelClass() {
             let control = this;
@@ -139,6 +168,7 @@
                             checked: false,
                             disabled: true,
                             tooltip: vpTinyMceText('disable_controls_tooltip'),
+                            classes: 'vp-premium_checkbox',
                             onPostRender: addStarLabelClass
                         },
                         {
@@ -147,6 +177,7 @@
                             checked: false,
                             disabled: true,
                             tooltip: vpTinyMceText('disable_related_tooltip'),
+                            classes: 'vp-premium_checkbox',
                             onPostRender: addStarLabelClass
                         },
                         {
@@ -173,6 +204,7 @@
                             value: 'none',
                             values: [
                                 {text: vpTinyMceText('minimize_none'), value: 'none'},
+                                {text: vpTinyMceText('minimize_fullscreen'), value: 'fullscreen', disabled: true},
                                 {text: vpTinyMceText('minimize_left'), value: 'left', disabled: true},
                                 {text: vpTinyMceText('minimize_right'), value: 'right', disabled: true}
                             ],
@@ -203,16 +235,27 @@
                             checked: false,
                             disabled: true,
                             tooltip: vpTinyMceText('aspect_ratio_tooltip'),
+                            classes: 'vp-premium_checkbox',
                             onPostRender: addStarLabelClass
                         },
                         {
-                            type: 'textbox',
+                            type: 'colorbox',
                             label: vpTinyMceText('overlay_color_label'),
-                            value: '',
+                            value: '#000000',
                             disabled: true,
                             maxWidth: 120,
-                            tooltip: vpTinyMceText('overlay_color_tooltip'),
-                            onPostRender: addStarLabelClass
+                            onPostRender: addStarLabelClass,
+                            onaction: vpTinyMceColorPickAction(),
+                            onpostrender: function () {
+                                const vpOverlayColorDiv = this.getEl();
+                                if ( vpOverlayColorDiv ) {
+                                    vpOverlayColorDiv.setAttribute('title', vpTinyMceText('overlay_color_tooltip'));
+                                    const vpOverlayColorInput = vpOverlayColorDiv.querySelector('input');
+                                    if ( vpOverlayColorInput ) {
+                                        vpOverlayColorInput.value = '';
+                                    }
+                                }
+                            }
                         },
                         {
                             type: 'textbox',
@@ -240,6 +283,15 @@
                         },
                         {
                             type: 'checkbox',
+                            label: vpTinyMceText('play_icon_label'),
+                            checked: false,
+                            disabled: true,
+                            tooltip: vpTinyMceText('play_icon_tooltip'),
+                            classes: 'vp-premium_checkbox',
+                            onPostRender: addStarLabelClass
+                        },
+                        {
+                            type: 'checkbox',
                             name: 'no_cookie',
                             label: vpTinyMceText('no_cookie_label'),
                             checked: existingCookie === 'true' || isGlobalNoCookie === true && (!existingCookie || existingCookie !== 'false'),
@@ -251,6 +303,90 @@
                             label: vpTinyMceText('disable_wrap_close_label'),
                             checked: existingWrapClose === 'true' || isGlobalWrapClose === true && (!existingWrapClose || existingWrapClose !== 'false'),
                             tooltip: vpTinyMceText('disable_wrap_close_tooltip')
+                        },
+                        {
+                            type: 'checkbox',
+                            label: vpTinyMceText('no_watermark_label'),
+                            checked: false,
+                            disabled: true,
+                            tooltip: vpTinyMceText('no_watermark_tooltip'),
+                            classes: 'vp-premium_checkbox',
+                            onPostRender: addStarLabelClass
+                        },
+                        {
+                            type: 'listbox',
+                            label: vpTinyMceText('player_label'),
+                            value: 'general',
+                            values: [
+                                {text: vpTinyMceText('player_general'), value: 'general'},
+                                {text: vpTinyMceText('player_glass'), value: 'glass', disabled: true},
+                                {text: vpTinyMceText('player_cinema'), value: 'cinema', disabled: true},
+                                {text: vpTinyMceText('player_flat'), value: 'flat', disabled: true},
+                                {text: vpTinyMceText('player_default'), value: 'default', disabled: true}
+                            ],
+                            tooltip: vpTinyMceText('player_tooltip'),
+                            onPostRender: addStarLabelClass
+                        },
+                        {
+                            type: 'colorbox',
+                            label: vpTinyMceText('player_color_label'),
+                            value: '',
+                            disabled: true,
+                            maxWidth: 120,
+                            onPostRender: addStarLabelClass,
+                            onpostrender: function () {
+                                const vpPlayerColorDiv = this.getEl();
+                                if ( vpPlayerColorDiv ) {
+                                    vpPlayerColorDiv.setAttribute('title', vpTinyMceText('player_color_tooltip'));
+                                }
+                            }
+                        },
+                        {
+                            type: 'textbox',
+                            label: vpTinyMceText('cta_text_label'),
+                            value: '',
+                            disabled: true,
+                            maxWidth: 400,
+                            tooltip: vpTinyMceText('cta_text_tooltip'),
+                            onPostRender: addStarLabelClass
+                        },
+                        {
+                            type: 'textbox',
+                            label: vpTinyMceText('cta_url_label'),
+                            value: '',
+                            disabled: true,
+                            maxWidth: 960,
+                            tooltip: vpTinyMceText('cta_url_tooltip'),
+                            onPostRender: addStarLabelClass
+                        },
+                        {
+                            type: 'textbox',
+                            label: vpTinyMceText('cta_coupon_label'),
+                            value: '',
+                            disabled: true,
+                            maxWidth: 400,
+                            tooltip: vpTinyMceText('cta_coupon_tooltip'),
+                            onPostRender: addStarLabelClass
+                        },
+                        {
+                            type: 'textbox',
+                            label: vpTinyMceText('cta_time_label'),
+                            value: '',
+                            disabled: true,
+                            maxWidth: 120,
+                            tooltip: vpTinyMceText('cta_time_tooltip'),
+                            onPostRender: addStarLabelClass
+                        },
+                        {
+                            type: 'listbox',
+                            label: vpTinyMceText('cta_icon_label'),
+                            value: 'external',
+                            // Premium icons: shown by name so users can see them, but none can be selected
+                            values: ['external', 'internal', 'cart', 'whatsapp', 'coupon', 'copy', 'download', 'phone', 'calendar', 'gift', 'arrow', 'email', 'telegram', 'play', 'play_alt', 'user', 'star', 'bag'].map(function (icon) {
+                                return {text: vpTinyMceText('cta_icon_' + icon), value: icon, disabled: true};
+                            }),
+                            tooltip: vpTinyMceText('cta_icon_tooltip'),
+                            onPostRender: addStarLabelClass
                         },
                         {
                             type: 'textbox',
@@ -343,7 +479,16 @@
                                     tooltip: vpTinyMceText('get_demo_button_tooltip'),
                                     classes: 'vp-general-style-btn vp-get-demo-btn',
                                     onclick: function() {
-                                        window.open('https://wp-time.com/video-popup-plugin-for-wordpress/#live-demo', '_blank');
+                                        window.open('https://wp-time.com/video-popup-plugin-for-wordpress/#all-live-demos', '_blank');
+                                    }
+                                },
+                                {
+                                    type: 'button',
+                                    text: vpTinyMceText('promo_mode_button'),
+                                    tooltip: vpTinyMceText('promo_mode_button_tooltip'),
+                                    classes: 'vp-general-style-btn vp-promo-mode-btn',
+                                    onclick: function() {
+                                        window.open(vpTinyMceText('opl_promo_mode_url'), '_blank');
                                     }
                                 },
                                 {
@@ -467,7 +612,7 @@
                         // Build HTML
                         var attrString = '';
                         for (var attr in attributes) {
-                            attrString += ' ' + attr + '="' + attributes[attr] + '"';
+                            attrString += ' ' + attr + '="' + vpTinyMceEscAttr(attributes[attr]) + '"';
                         }
 
                         var linkContent = thumbnailContent || (data.text || vpTinyMceText('default_text'));

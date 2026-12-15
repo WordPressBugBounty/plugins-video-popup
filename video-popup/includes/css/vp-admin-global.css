@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Video Popup: styles loaded on every admin page
+   (admin menu items, update notice badge, links on the Plugins page)
+   ========================================================================== */
+
+/* "Video Popup" menu label is a bit bolder while an update notice is waiting
+   (the class is added by vp-admin-global.js) */
+#adminmenu li.toplevel_page_video_popup > a.toplevel_page_video_popup.vp-menu-has-notice {
+    font-weight: 500 !important;
+}
+
+/* "Promo Mode" and "Premium Version" submenu links */
+#adminmenu .wp-submenu li.vp-promo-menu-item a,
+#adminmenu .wp-submenu li.vp-premium-menu-item a {
+    font-weight: 600;
+}
+
+#adminmenu .wp-submenu li.vp-promo-menu-item a { color: #f0b429; }
+#adminmenu .wp-submenu li.vp-premium-menu-item a { color: #00d084; }
+
+#adminmenu .wp-submenu li.vp-promo-menu-item .dashicons,
+#adminmenu .wp-submenu li.vp-premium-menu-item .dashicons {
+    font-size: 13px;
+    width: 13px;
+    height: 13px;
+    line-height: 1;
+    vertical-align: middle;
+    margin-top: -4px;
+}
+
+/* Plugins page: extra links under the plugin description
+   (!important keeps them as strong as the inline styles they replaced) */
+.plugins a.vp-row-link { font-weight: bold !important; }
+.plugins a.vp-row-link-premium { color: #4f9915 !important; }
+.plugins a.vp-row-link-preloader { color: #ce7825 !important; }
+.plugins a.vp-row-link-extendlink { color: #9b25ce !important; }

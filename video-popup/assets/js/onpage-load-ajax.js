@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if ( debugMode ) {
                     console.log('onpage-load.js (on page load debug): Missing required data (currentId, currentLocation, userType, ajaxAction, or ajaxUrl). AJAX request aborted.');
                     console.log('Suggested Solutions:');
-                    console.log('   1. Remove the Video Popup plugin and reinstall it.');
+                    console.log('   1. Reinstall the Video Popup plugin (upload it again and click "Replace current with uploaded").');
                     console.log('   2. Clear the cache if you are using a caching plugin on your website.');
                 }
                 return;
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 if ( !textResponse ) {
                     console.log('Suggested Solutions:');
-                    console.log('   1. Remove the Video Popup plugin and reinstall it.');
+                    console.log('   1. Reinstall the Video Popup plugin (upload it again and click "Replace current with uploaded").');
                     console.log('   2. Clear the cache if you are using a caching plugin on your website.');
                     return;
                 }
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     console.log('onpage-load.js: No options.');
                     console.log('Suggested Solutions:');
                     console.log('   1. Go to Video Popup > On Page Load > and click the "Save Changes" button.');
-                    console.log('   2. Remove the Video Popup plugin and reinstall it.');
+                    console.log('   2. Reinstall the Video Popup plugin (upload it again and click "Replace current with uploaded").');
                     console.log('   3. Clear the cache if you are using a caching plugin on your website.');
                     return;
                 }
